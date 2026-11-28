@@ -1,0 +1,6 @@
+uploads/*
+!uploads/.gitkeep
+release/*.tar.gz
+*.log
+.env
+rental-release-*.tar.gz

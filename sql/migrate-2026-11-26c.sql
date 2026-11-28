@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS sys_register_log (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  ip VARBINARY(64) NOT NULL,
+  phone_hash CHAR(64) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_ip_time (ip, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

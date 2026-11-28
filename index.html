@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>房东租赁 · 手机端</title>
+<style>
+  :root{
+    --brand:#12695a; --brand-2:#1a8f74; --brand-soft:#e7f3ef;
+    --ink:#1b2a27; --ink-2:#5d6d69; --ink-3:#93a29e; --line:#e8eeec;
+    --bg:#f2f6f5; --card:#fff; --red:#d92d20; --red-soft:#fdecea;
+    --amber:#a85d00; --amber-soft:#fff3e0; --blue:#1254cc; --blue-soft:#eaf1fd;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);
+       font-size:15px;-webkit-font-smoothing:antialiased}
+  .phone{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative}
+  button{font-family:inherit}
+
+  /* ---------- 登录 ---------- */
+  #login{min-height:100vh;background:linear-gradient(160deg,#0d4f43 0%,#12695a 42%,#f2f6f5 42%,#f2f6f5 100%);
+         padding:70px 22px 30px;display:flex;flex-direction:column}
+  #login .logo{width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.16);display:flex;align-items:center;
+    justify-content:center;font-size:26px;margin-bottom:16px}
+  #login h1{color:#fff;font-size:23px;margin:0 0 6px;font-weight:700}
+  #login .sub{color:rgba(255,255,255,.8);font-size:13px;margin-bottom:34px}
+  .lcard{background:#fff;border-radius:18px;padding:22px 18px;box-shadow:0 12px 30px rgba(9,38,32,.12)}
+  .lf{margin-bottom:14px}
+  .lf label{display:block;font-size:13px;color:var(--ink-2);margin-bottom:6px}
+  .lf input{width:100%;border:1px solid var(--line);background:#fbfcfc;border-radius:11px;padding:12px 13px;font-size:15px;outline:none}
+  .lf input:focus{border-color:var(--brand-2);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
+  .lerr{color:var(--red);font-size:12.5px;min-height:17px;margin:2px 0 6px}
+  .lbtn{width:100%;border:none;background:var(--brand);color:#fff;border-radius:12px;padding:13px;font-size:16px;font-weight:600}
+  .lbtn:active{background:#0e5a4c}
+  #login .tip{color:var(--ink-3);font-size:12px;margin-top:16px;line-height:1.9}
+  #login .ver{color:var(--ink-3);font-size:11.5px;text-align:center;margin-top:26px}
+
+  /* ---------- 框架 ---------- */
+  #app{display:none}
+  .hdr{position:sticky;top:0;z-index:20;background:linear-gradient(140deg,#0f5c4e,#1a8f74);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px}
+  .hdr .row{display:flex;align-items:center;gap:10px}
+  .hdr h2{margin:0;font-size:17px;font-weight:600;flex:1}
+  .hdr .sub{font-size:12px;color:rgba(255,255,255,.78);margin-top:3px}
+  .hdr .act{background:rgba(255,255,255,.16);border:none;color:#fff;border-radius:20px;padding:6px 11px;font-size:12px}
+  .page{padding:12px 14px calc(76px + env(safe-area-inset-bottom))}
+  .page[hidden]{display:none}
+  .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;
+    border-top:1px solid var(--line);display:flex;padding:6px 0 calc(4px + env(safe-area-inset-bottom));z-index:30}
+  .tabbar button{flex:1;border:none;background:none;color:var(--ink-3);font-size:11.5px;padding:5px 0 3px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .tabbar button i{font-size:19px;font-style:normal;line-height:1}
+  .tabbar button.on{color:var(--brand);font-weight:600}
+
+  .card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,40,35,.04)}
+  .card .top{display:flex;align-items:flex-start;gap:8px}
+  .card .top b{font-size:15px;flex:1;line-height:1.4}
+  .card .meta{font-size:12.5px;color:var(--ink-3);margin-top:5px;line-height:1.7}
+  .pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;white-space:nowrap}
+  .pill.g{background:var(--brand-soft);color:var(--brand)}
+  .pill.r{background:var(--red-soft);color:var(--red)}
+  .pill.a{background:var(--amber-soft);color:var(--amber)}
+  .pill.b{background:var(--blue-soft);color:var(--blue)}
+  .pill.n{background:#f0f3f2;color:var(--ink-3)}
+  .money{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .money.red{color:var(--red)}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+  .kpi{background:#fff;border-radius:13px;padding:13px 10px;text-align:center}
+  .kpi .v{font-size:20px;font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums}
+  .kpi .v small{font-size:11px;font-weight:400;color:var(--ink-3);margin-left:1px}
+  .kpi .k{font-size:11.5px;color:var(--ink-3);margin-top:3px}
+  .kpi.red .v{color:var(--red)}
+  .kpi.amber .v{color:var(--amber)}
+
+  .sect{margin:16px 2px 8px;font-size:13px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+  .empty{text-align:center;color:var(--ink-3);font-size:13px;padding:36px 0}
+  .filter{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+  .filter button{border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:20px;padding:6px 13px;font-size:12.5px;white-space:nowrap}
+  .filter button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .btn{width:100%;border:none;background:var(--brand);color:#fff;border-radius:12px;padding:12px;font-size:15px;font-weight:600}
+  .btn:active{background:#0e5a4c}
+  .btn.ghost{background:var(--brand-soft);color:var(--brand);font-weight:500}
+  .btn.sm{width:auto;padding:7px 14px;font-size:12.5px;border-radius:9px;font-weight:500}
+  .btn.red{background:var(--red)}
+  .rowbtns{display:flex;gap:8px;margin-top:8px}
+  .lnk{color:var(--brand);font-size:12.5px;padding:4px 2px}
+  .lnk.red{color:var(--red)}
+
+  /* 底部弹层 */
+  .sheet-mask{position:fixed;inset:0;background:rgba(8,24,20,.45);z-index:40;display:none;align-items:flex-end}
+  .sheet-mask.on{display:flex}
+  .sheet{width:100%;max-width:480px;margin:0 auto;background:#fff;border-radius:18px 18px 0 0;max-height:86vh;overflow-y:auto;
+    padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+  .sheet h3{margin:0 0 14px;font-size:16px;text-align:center}
+  .sh-row{margin-bottom:12px}
+  .sh-row label{display:block;font-size:12.5px;color:var(--ink-2);margin-bottom:5px}
+  .sh-row input,.sh-row select,.sh-row textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font-size:15px;background:#fbfcfc;outline:none}
+  /* 可搜索下拉（手机端） */
+  .ss{position:relative;display:block;flex:1}
+  .ss-inp{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font-size:15px;background:#fbfcfc;outline:none;color:inherit;box-sizing:border-box}
+  .ss-inp:focus{border-color:#0d7a5f;background:#fff}
+  .ss-panel{position:absolute;z-index:90;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.14);max-height:200px;overflow:auto;display:none}
+  .ss-panel.on{display:block}
+  .ss-opt{padding:11px 12px;font-size:14px;border-bottom:1px solid #f3f5f5}
+  .ss-opt:last-child{border-bottom:none}
+  .ss-opt.act{background:#eef7f4}
+  .ss-none{padding:12px;color:#8b9493;font-size:13px;text-align:center}
+  select.ss-hide{display:none!important}
+  .sh-row textarea{min-height:78px;resize:vertical}
+  .sh-row input:focus,.sh-row select:focus,.sh-row textarea:focus{border-color:var(--brand-2);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
+  .thumb{width:74px;height:74px;border-radius:9px;object-fit:cover;margin-top:6px;display:block}
+  .hint{font-size:11.5px;color:var(--ink-3);line-height:1.7;margin-top:4px}
+  .toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:rgba(12,32,27,.92);color:#fff;padding:9px 15px;
+    border-radius:9px;font-size:13px;z-index:60;opacity:0;pointer-events:none;transition:.25s;max-width:88%}
+  .toast.on{opacity:1}
+  .toast.err{background:#8d1c13}
+  .kv{display:grid;grid-template-columns:92px 1fr;gap:9px;font-size:13px;line-height:1.6}
+  .kv dt{color:var(--ink-3)}
+  .kv dd{margin:0;word-break:break-all}
+  .note{background:#fff;border-radius:14px;padding:14px;font-size:13px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+  .pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 4px;font-size:12.5px;color:var(--ink-3)}
+  .pager button{border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:9px;padding:7px 13px;font-size:12.5px}
+  .pager button:disabled{opacity:.4}
+  .seg{display:flex;gap:6px;margin-bottom:10px}
+  .seg button{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:10px;padding:8px 0;font-size:13px}
+  .seg button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- 登录 -->
+  <div id="login">
+    <div class="logo">🏠</div>
+    <h1>房东租赁</h1>
+    <div class="sub">看房 · 收租 · 报修，一部手机搞定</div>
+    <div class="lcard">
+      <div class="lf"><label>登录名</label><input id="lu" type="text" placeholder="请输入登录名" autocomplete="username"></div>
+      <div class="lf"><label>口令</label><input id="lp" type="password" placeholder="请输入口令" autocomplete="current-password"></div>
+      <div class="lerr" id="le"></div>
+      <button class="lbtn" id="lbtn">登 录</button>
+      <div style="text-align:right;margin-top:10px"><a href="#" id="lforgot" style="color:#0d7a5f;font-size:13px;text-decoration:none">忘记口令？用邮箱验证码重置</a></div>
+      <div style="text-align:center;margin-top:12px;font-size:13px;color:var(--ink-3)">租客还没有账号？<a href="#" id="lreg" style="color:#0d7a5f;text-decoration:none;font-weight:600">自助注册</a></div>
+      <div class="tip">房东/员工账号进入管理端；租客账号进入自助端，可查账单、报修、上传缴费凭证。</div>
+    </div>
+    <div class="ver">等保三级加固 · 登录全程审计</div>
+  </div>
+
+  <!-- 主体 -->
+  <div id="app">
+    <header class="hdr">
+      <div class="row">
+        <div style="flex:1">
+          <h2 id="hTitle">首页</h2>
+          <div class="sub" id="hSub">—</div>
+        </div>
+        <button class="act" id="hAct" hidden></button>
+      </div>
+    </header>
+    <div class="page" id="page"></div>
+    <nav class="tabbar" id="tabbar"></nav>
+  </div>
+</div>
+
+<div class="sheet-mask" id="mask">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CFG = { api: '/api/' };
+const S = { user:null, csrf:'', role:'landlord', view:'home', cache:{} };
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = v => (Number(v)||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pad = n => String(n).padStart(2,'0');
+const today = () => { const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+const curPeriod = () => { const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1); };
+
+function toast(msg, type){
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast on ' + (type||'');
+  clearTimeout(t._t); t._t = setTimeout(()=>{ t.className='toast '+(type||''); }, 2200);
+}
+
+async function api(route, params, method){
+  method = method || 'GET';
+  let url = CFG.api + '?r=' + encodeURIComponent(route);
+  const opt = { method, credentials:'same-origin', headers:{ 'Accept':'application/json' } };
+  if (method === 'GET') {
+    const q = new URLSearchParams();
+    Object.entries(params||{}).forEach(([k,v]) => { if (v !== undefined && v !== null && v !== '') q.append(k,v); });
+    if (q.toString()) url += '&' + q.toString();
+  } else {
+    opt.headers['Content-Type'] = 'application/json';
+    opt.headers['X-CSRF-Token'] = S.csrf;
+    opt.body = JSON.stringify(params||{});
+  }
+  const res = await fetch(url, opt);
+  let j;
+  try { j = await res.json(); } catch(e) { throw new Error('服务返回异常（HTTP ' + res.status + '）'); }
+  if (j.code === 2001) { if (S.user) kickLogin(); throw new Error('登录已失效'); }
+  if (j.code !== 0) throw new Error(j.msg || '请求失败');
+  return j.data;
+}
+const GET = (r,p) => api(r,p,'GET');
+const POST = (r,p) => api(r,p,'POST');
+
+/** 手机端先把图片压到 85% 再上传，省流量也省服务器存储 */
+function compressImage(file, maxSide, quality){
+  maxSide = maxSide || 1920; quality = quality || 0.85;
+  return new Promise(resolve => {
+    if (!/^image\//.test(file.type) || file.size < 120 * 1024) return resolve(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => {
+        if (!b) return resolve(file);
+        resolve(new File([b], (file.name || 'photo').replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }));
+      }, 'image/jpeg', quality);
+    };
+    img.onerror = () => resolve(file);
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function uploadImage(file){
+  const f = await compressImage(file);
+  const fd = new FormData(); fd.append('file', f);
+  const res = await fetch(CFG.api + 'upload.php?r=image', { method:'POST', body:fd, credentials:'same-origin', headers:{'X-CSRF-Token':S.csrf} });
+  const txt = await res.text();
+  let j;
+  try { j = JSON.parse(txt); } catch(e) { throw new Error('上传失败：服务器返回异常（HTTP ' + res.status + '）'); }
+  if (j.code === 2001) { kickLogin(); throw new Error('登录已失效，请重新登录'); }
+  if (j.code !== 0) throw new Error(j.msg || '上传失败');
+  return j.data.url;
+}
+
+/* ---------- 弹层 ---------- */
+/* ---------- 可搜索下拉：所有 <select> 都能输入筛选 ---------- */
+function enhanceSelect(sel){
+  if (!sel || sel.dataset.ssDone || sel.classList.contains('ss-hide')) return;
+  sel.dataset.ssDone = '1';
+  const wrap = document.createElement('div');
+  wrap.className = 'ss';
+  const inp = document.createElement('input');
+  inp.type = 'text'; inp.className = 'ss-inp'; inp.autocomplete = 'off';
+  inp.placeholder = '点此选择，可输入搜索';
+  const panel = document.createElement('div');
+  panel.className = 'ss-panel';
+  sel.parentNode.insertBefore(wrap, sel);
+  wrap.appendChild(inp); wrap.appendChild(panel); wrap.appendChild(sel);
+  sel.classList.add('ss-hide');
+  const curText = () => { const o = sel.options[sel.selectedIndex]; return o ? o.textContent : ''; };
+  inp.value = curText();
+  let items = [];
+  function paint(kw){
+    const all = Array.from(sel.options);
+    items = kw ? all.filter(o => (o.textContent||'').toLowerCase().indexOf(kw.toLowerCase()) > -1) : all;
+    panel.innerHTML = items.length
+      ? items.map((o,i) => '<div class="ss-opt' + (o.value===sel.value?' act':'') + '" data-i="' + i + '">' + esc(o.textContent) + '</div>').join('')
+      : '<div class="ss-none">无匹配项</div>';
+  }
+  function close(){ panel.classList.remove('on'); inp.value = curText(); }
+  function pick(o){
+    if (!o) return;
+    sel.value = o.value; inp.value = o.textContent; panel.classList.remove('on');
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  inp.addEventListener('focus', () => { paint(inp.value !== curText() ? inp.value : ''); panel.classList.add('on'); });
+  inp.addEventListener('input', () => { paint(inp.value); panel.classList.add('on'); });
+  inp.addEventListener('blur', () => setTimeout(close, 150));
+  panel.addEventListener('mousedown', e => { const d = e.target.closest('.ss-opt'); if (!d) return; e.preventDefault(); pick(items[Number(d.dataset.i)]); });
+  sel.addEventListener('change', () => { if (document.activeElement !== inp) inp.value = curText(); });
+}
+function enhanceSelects(root){
+  const scope = root && root.querySelectorAll ? root : document;
+  if (scope.tagName === 'SELECT') enhanceSelect(scope);
+  scope.querySelectorAll && scope.querySelectorAll('select').forEach(enhanceSelect);
+}
+new MutationObserver(muts => { for (const m of muts) for (const n of m.addedNodes) if (n.nodeType === 1) enhanceSelects(n); })
+  .observe(document.body, { childList: true, subtree: true });
+
+/* 验证码按钮倒计时 */
+function bindCodeBtn(btn, sendFn){
+  let left = 0;
+  btn.addEventListener('click', async () => {
+    if (left > 0 || btn.disabled) return;
+    btn.disabled = true; btn.textContent = '发送中…';
+    try {
+      const d = await sendFn();
+      toast('验证码已发送' + (d && d.email ? '至 ' + d.email : ''), 'ok');
+      left = 60; btn.textContent = left + 's';
+      const t = setInterval(() => { left--; if (left <= 0) { clearInterval(t); btn.disabled = false; btn.textContent = '重新获取'; } else btn.textContent = left + 's'; }, 1000);
+    } catch(e) { toast(e.message, 'err'); btn.disabled = false; btn.textContent = '获取验证码'; }
+  });
+}
+
+function openSheet(html){
+  $('#sheet').innerHTML = html;
+  $('#mask').classList.add('on');
+  setTimeout(() => enhanceSelects($('#sheet')), 0);
+}
+function closeSheet(){ $('#mask').classList.remove('on'); $('#sheet').innerHTML=''; }
+$('#mask').addEventListener('click', e => { if (e.target.id === 'mask') closeSheet(); });
+
+/* ---------- 登录 ---------- */
+function kickLogin(){
+  S.user = null; S.csrf = '';
+  $('#app').style.display='none'; $('#login').style.display='block';
+  toast('登录已失效，请重新登录','err');
+}
+async function doLogin(){
+  const u = $('#lu').value.trim(), p = $('#lp').value;
+  if (!u || !p) { $('#le').textContent = '请输入登录名和口令'; return; }
+  const btn = $('#lbtn'); btn.disabled = true; btn.textContent = '登录中…';
+  $('#le').textContent = '';
+  try {
+    const d = await POST('auth.login', { username:u, password:p });
+    S.user = d.user; S.csrf = d.csrf; S.role = d.user.role;
+    startApp();
+  } catch(e) { $('#le').textContent = e.message; }
+  finally { btn.disabled = false; btn.textContent = '登 录'; }
+}
+$('#lbtn').onclick = doLogin;
+$('#lu').onkeydown = e => { if (e.key==='Enter') $('#lp').focus(); };
+$('#lp').onkeydown = e => { if (e.key==='Enter') doLogin(); };
+$('#lforgot').onclick = e => { e.preventDefault(); forgotSheet(); };
+$('#lreg').onclick = e => { e.preventDefault(); registerSheet(); };
+
+/* 登录页：租客自助注册（手机号即登录名） */
+function registerSheet(){
+  openSheet('<h3>租客注册</h3>'
+    + '<div class="hint">用手机号注册，注册后可直接登录查看账单、报修。已在房东处登记过的手机号会自动关联原有档案。</div>'
+    + '<div class="sh-row"><label>姓名</label><input id="rN" placeholder="真实姓名，2-16 字"></div>'
+    + '<div class="sh-row"><label>手机号</label><input id="rT" inputmode="numeric" maxlength="11" placeholder="11 位手机号（也是登录名）"></div>'
+    + '<div class="sh-row"><label>口令</label><input id="rP" type="password" placeholder="8-20 位，含大小写/数字/符号至少三类"></div>'
+    + '<div class="sh-row"><label>邮箱</label><input id="rE" placeholder="选填，用于忘记口令时收验证码"></div>'
+    + '<button class="btn" id="rok" style="margin-top:12px">注册并登录</button><button class="btn ghost" style="margin-top:8px" data-close>取消</button>');
+  $('[data-close]').onclick = closeSheet;
+  $('#rok').onclick = async () => {
+    const name = $('#rN').value.trim(), phone = $('#rT').value.trim(), pwd = $('#rP').value, email = $('#rE').value.trim();
+    if (!name || !phone || !pwd) return toast('请填写姓名、手机号和口令','err');
+    if (!/^1[3-9]\d{9}$/.test(phone)) return toast('手机号格式不正确','err');
+    const btn = $('#rok'); btn.disabled = true; btn.textContent = '注册中…';
+    try {
+      const d = await POST('auth.register', { name, phone, password: pwd, email });
+      S.user = d.user; S.csrf = d.csrf; S.role = d.user.role;
+      closeSheet(); startApp();
+      toast('注册成功，已为你登录','ok');
+    } catch(e) { toast(e.message,'err'); }
+    finally { btn.disabled = false; btn.textContent = '注册并登录'; }
+  };
+}
+
+/* 登录页：邮箱验证码重置口令 */
+function forgotSheet(){
+  openSheet('<h3>重置口令</h3>'
+    + '<div class="hint">验证码发到账号已绑定的邮箱；未绑定请联系房东/管理员。</div>'
+    + '<div class="sh-row"><label>登录名</label><input id="fU" value="' + esc($('#lu').value.trim()) + '" placeholder="账号"></div>'
+    + '<div class="sh-row"><label>邮箱验证码</label>'
+    + '<div style="display:flex;gap:8px"><input id="fC" inputmode="numeric" placeholder="6 位数字" style="flex:1"><button class="btn ghost" id="fS" style="white-space:nowrap;width:auto;padding:0 12px">获取</button></div></div>'
+    + '<div class="sh-row"><label>新口令</label><input id="fP" type="password" placeholder="8-20 位，至少三类字符"></div>'
+    + '<button class="btn" id="fok" style="margin-top:12px">重置口令</button><button class="btn ghost" style="margin-top:8px" data-close>取消</button>');
+  $('[data-close]').onclick = closeSheet;
+  bindCodeBtn($('#fS'), () => POST('auth.reset_send', { username: $('#fU').value.trim() }));
+  $('#fok').onclick = async () => {
+    const username = $('#fU').value.trim(), code = $('#fC').value.trim(), np = $('#fP').value;
+    if (!username || !code || !np) return toast('请填写完整','err');
+    try {
+      await POST('auth.reset_apply', { username, code, new_password: np });
+      toast('口令已重置，请用新口令登录','ok');
+      $('#lu').value = username; $('#lp').value = '';
+      closeSheet(); $('#lp').focus();
+    } catch(e) { toast(e.message,'err'); }
+  };
+}
+
+/* ---------- 导航 ---------- */
+const TABS = {
+  landlord: [['home','首页','🏠'],['houses','房源','🏢'],['meters','抄表','🔢'],['bills','账单','💰'],['repairs','报修','🔧'],['mine','我的','👤']],
+  tenant:   [['home','我的房屋','🏠'],['bills','账单','💰'],['repairs','报修','🔧'],['notices','公告','📢'],['mine','我的','👤']],
+};
+const TITLES = { home:'首页', houses:'房源', meters:'水电抄表', bills:'账单', repairs:'报修', notices:'公告', mine:'我的' };
+const SUBS = {
+  landlord: { home:'经营概览', houses:'房间 · 租客 · 合同', meters:'抄表自动出账', bills:'应收与实收', repairs:'工单处理', mine:'账号与设置' },
+  tenant: { home:'我的租住信息', bills:'我的账单', repairs:'在线报修', notices:'通知公告', mine:'账号与设置' },
+};
+function renderTabbar(){
+  const list = TABS[S.role === 'tenant' ? 'tenant' : 'landlord'];
+  $('#tabbar').innerHTML = list.map(([k,t,i]) =>
+    '<button data-v="' + k + '" class="' + (S.view===k?'on':'') + '"><i>' + i + '</i>' + t + '</button>').join('');
+  Array.from($('#tabbar').children).forEach(b => b.onclick = () => go(b.dataset.v));
+}
+function go(view){
+  S.view = view;
+  $('#hTitle').textContent = TITLES[view] || view;
+  $('#hSub').textContent = (SUBS[S.role==='tenant'?'tenant':'landlord'] || {})[view] || '';
+  $('#hAct').hidden = true;
+  Array.from($('#tabbar').children).forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  const fn = RENDER[view];
+  if (fn) fn();
+  window.scrollTo(0,0);
+}
+function startApp(){
+  $('#login').style.display = 'none';
+  $('#app').style.display = 'block';
+  renderTabbar();
+  go('home');
+}
+
+/* =========================================================
+   房东端
+   ========================================================= */
+const RENDER = {};
+
+RENDER.home = async () => {
+  if (S.role === 'tenant') return tenantHome();
+  $('#page').innerHTML = '<div class="empty">加载中…</div>';
+  try {
+    const d = await GET('dashboard.summary');
+    S.cache.dash = d;
+    const max = Math.max.apply(null, d.trend.map(x => Number(x.amount))) || 1;
+    $('#page').innerHTML =
+      '<div class="kpis">'
+      + '<div class="kpi"><div class="v">' + d.room.total + '<small>间</small></div><div class="k">房间总数</div></div>'
+      + '<div class="kpi"><div class="v">' + d.occupancy + '<small>%</small></div><div class="k">出租率</div></div>'
+      + '<div class="kpi red"><div class="v">' + money(d.month.unpaid) + '</div><div class="k">本月未收</div></div>'
+      + '</div>'
+      + '<div class="card"><div class="top"><b>本月收支</b><span class="pill g">' + d.month.period + '</span></div>'
+        + '<div class="meta">应收 <b class="money">¥' + money(d.month.amount) + '</b>　已收 <b class="money">¥' + money(d.month.paid) + '</b>　共 ' + d.month.count + ' 笔</div>'
+        + '<div class="rowbtns"><button class="btn sm ghost" data-act="gen">生成本月账单</button><button class="btn sm ghost" data-act="go" data-v="bills">去收款</button></div></div>'
+      + '<div class="sect">待办</div>'
+      + '<div class="kpis" style="grid-template-columns:1fr 1fr">'
+        + '<div class="kpi amber"><div class="v">' + d.repair_pending + '<small>单</small></div><div class="k">待处理报修</div></div>'
+        + '<div class="kpi red"><div class="v">' + d.expiring_30d + '<small>份</small></div><div class="k">30 天内到期</div></div>'
+      + '</div>'
+      + '<div class="sect">近 6 个月实收</div>'
+      + '<div class="card"><div style="display:flex;align-items:flex-end;gap:6px;height:110px">'
+        + d.trend.map(t => {
+            const h = Math.max(3, Math.round(Number(t.amount)/max*100));
+            return '<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%">'
+              + '<div style="width:100%;max-width:26px;height:' + h + '%;background:linear-gradient(180deg,#2aa88c,#0f6b58);border-radius:5px 5px 0 0"></div>'
+              + '<div style="font-size:10px;color:#93a29e;margin-top:4px">' + t.month.slice(5) + '月</div></div>';
+          }).join('')
+        + '</div></div>'
+      + '<div class="sect">最近账单</div>'
+      + (d.recent_bills.length ? d.recent_bills.map(b =>
+          '<div class="card"><div class="top"><b>' + esc(b.building_name) + ' ' + esc(b.room_code) + '</b>'
+          + billPill(b.status) + '</div><div class="meta">' + esc(b.period) + ' · 应收 <span class="money">¥' + money(b.amount) + '</span></div></div>').join('')
+        : '<div class="empty">暂无账单</div>')
+      ;
+    bindActs();
+  } catch(e) { $('#page').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+};
+
+function billPill(s){
+  return {0:'<span class="pill a">未收</span>',1:'<span class="pill g">已收</span>',2:'<span class="pill r">逾期</span>',3:'<span class="pill n">已减免</span>'}[s] || '';
+}
+function repairPill(s){
+  return {0:'<span class="pill r">待处理</span>',1:'<span class="pill a">处理中</span>',2:'<span class="pill g">已完成</span>',3:'<span class="pill n">已关闭</span>'}[s] || '';
+}
+
+function bindActs(){
+  document.querySelectorAll('[data-act]').forEach(el => {
+    el.onclick = () => {
+      const a = el.dataset.act;
+      if (a === 'go') go(el.dataset.v);
+      if (a === 'gen') genBills();
+    };
+  });
+}
+
+async function genBills(){
+  if (!confirm('为「' + curPeriod() + '」所有在租合同生成租金账单？已存在的会自动跳过。')) return;
+  try { const r = await POST('bill.generate', {period:curPeriod()}); toast('生成 ' + r.created + ' 笔，跳过 ' + r.skipped + ' 笔','ok'); RENDER.home(); }
+  catch(e) { toast(e.message,'err'); }
+}
+
+/* ---------- 房源 / 租客 / 合同（手机管理端） ---------- */
+function ctrPill(s){
+  return {1:'<span class="pill g">生效中</span>',4:'<span class="pill b">待生效</span>',2:'<span class="pill n">已到期</span>',3:'<span class="pill r">已终止</span>'}[s] || '';
+}
+function pagerHTML(total, page, size){
+  const pages = Math.max(1, Math.ceil(Number(total) / size));
+  if (!Number(total)) return '';
+  return '<div class="pager"><button data-pg="' + Math.max(1, page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>上一页</button>'
+    + '<span>第 ' + page + ' / ' + pages + ' 页 · 共 ' + total + ' 条</span>'
+    + '<button data-pg="' + Math.min(pages, page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>下一页</button></div>';
+}
+
+RENDER.houses = async () => {
+  $('#page').innerHTML = '<div class="empty">加载中…</div>';
+  const mode = S.cache.hMode || 'rooms';
+  const kwKey = 'hk_' + mode, pgKey = 'hp_' + mode;
+  const kw = S.cache[kwKey] || '';
+  const page = S.cache[pgKey] || 1;
+  const SIZE = 10;
+  try {
+    let data, cards = '';
+    if (mode === 'rooms') {
+      const [bs, rooms] = await Promise.all([GET('house.buildings'), GET('house.rooms', {page, size:SIZE, keyword:kw})]);
+      data = rooms;
+      const st = s => s===2 ? '<span class="pill g">已出租</span>' : (s===3 ? '<span class="pill a">维修中</span>' : '<span class="pill n">空置</span>');
+      cards = rooms.list.length ? rooms.list.map(r => '<div class="card" data-room="' + r.id + '">'
+          + '<div class="top"><b>' + esc(r.building_name) + ' ' + esc(r.code) + '</b>' + st(r.status) + '</div>'
+          + '<div class="meta">' + esc(r.layout||'—') + ' · ' + esc(r.area) + '㎡ · 月租 <span class="money">¥' + money(r.rent) + '</span></div>'
+          + '<div class="meta">' + (r.tenant_name
+              ? '租客 ' + esc(r.tenant_names || r.tenant_name) + (Number(r.tenant_count) > 1 ? '（' + r.tenant_count + ' 人）' : '（' + esc(r.tenant_phone) + '）') + ' · 到期 ' + esc(r.end_date)
+              : '当前空置') + '</div>'
+          + '</div>').join('') : '<div class="empty">' + (kw ? '没有匹配「' + esc(kw) + '」的房间' : '还没有房源') + '</div>';
+      S.cache.buildings = bs.list;
+    } else if (mode === 'tenants') {
+      data = await GET('tenant.list', {page, size:SIZE, keyword:kw});
+      cards = data.list.length ? data.list.map(t => '<div class="card" data-tenant="' + t.id + '">'
+          + '<div class="top"><b>' + esc(t.name) + '</b>' + (Number(t.contract_status) === 1 ? '<span class="pill g">在租</span>' : '<span class="pill n">无在租</span>') + '</div>'
+          + '<div class="meta">' + esc(t.phone || '—') + (t.room_list ? ' · ' + esc(t.room_list) : '') + '</div>'
+          + '<div class="meta">证件号 ' + esc(t.id_card_state || '未录入') + ' · 证件照 ' + (t.id_front_exists && t.id_back_exists ? '正反已传' : (t.id_front_exists || t.id_back_exists ? '仅一面' : '未上传')) + '</div>'
+          + '</div>').join('') : '<div class="empty">' + (kw ? '没有匹配「' + esc(kw) + '」的租客' : '还没有租客') + '</div>';
+    } else {
+      data = await GET('contract.list', {page, size:SIZE, keyword:kw});
+      cards = data.list.length ? data.list.map(c => '<div class="card" data-contract="' + c.id + '">'
+          + '<div class="top"><b>' + esc(c.contract_no) + '</b>' + ctrPill(c.status) + '</div>'
+          + '<div class="meta">' + esc(c.building_name) + ' ' + esc(c.room_code) + ' · ' + esc(c.tenant_name) + '</div>'
+          + '<div class="meta">' + esc(c.start_date) + ' ~ ' + esc(c.end_date) + ' · 月租 <span class="money">¥' + money(c.rent) + '</span></div>'
+          + (c.days_left !== undefined && Number(c.status) === 1 ? '<div class="meta">' + (Number(c.days_left) <= 30 ? '<span class="pill a">剩 ' + c.days_left + ' 天到期</span>' : '剩 ' + c.days_left + ' 天') + '</div>' : '')
+          + '</div>').join('') : '<div class="empty">' + (kw ? '没有匹配「' + esc(kw) + '」的合同' : '还没有合同') + '</div>';
+    }
+    const ph = {rooms:'搜楼栋 / 房号 / 租客', tenants:'搜姓名 / 手机 / 房号', contracts:'搜合同号 / 房号 / 租客'}[mode];
+    const segs = [['rooms','房源'],['tenants','租客'],['contracts','合同']].map(([k,t]) =>
+      '<button data-mode="' + k + '"' + (mode === k ? ' class="on"' : '') + '>' + t + '</button>').join('');
+    $('#page').innerHTML = '<div class="seg">' + segs + '</div>'
+      + '<div style="display:flex;gap:8px;margin-bottom:10px">'
+      + '<input id="hkw" placeholder="' + ph + '" value="' + esc(kw) + '" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;font-size:13.5px">'
+      + '<button class="btn sm" id="hsearch" style="white-space:nowrap">搜索</button></div>'
+      + (mode === 'rooms' && !kw && S.cache.buildings
+          ? '<div class="filter">' + S.cache.buildings.map(b => '<button>' + esc(b.name) + ' ' + b.rented_count + '/' + b.room_count + '</button>').join('') + '</div>' : '')
+      + '<div style="margin-bottom:10px"><button class="btn sm" id="' + (mode === 'tenants' ? 'tNew' : mode === 'contracts' ? 'cNew' : 'rNew') + '">'
+      + (mode === 'tenants' ? '+ 新增租客' : mode === 'contracts' ? '+ 新建合同' : '+ 新增房间') + '</button></div>'
+      + cards + pagerHTML(data.total, page, SIZE);
+    document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+      S.cache.hMode = b.dataset.mode; RENDER.houses();
+    });
+    document.querySelectorAll('[data-room]').forEach(el => el.onclick = () => roomSheet(Number(el.dataset.room)));
+    document.querySelectorAll('[data-tenant]').forEach(el => el.onclick = () => tenantSheet(Number(el.dataset.tenant)));
+    document.querySelectorAll('[data-contract]').forEach(el => el.onclick = () => contractSheet(Number(el.dataset.contract)));
+    document.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => {
+      if (b.disabled) return; S.cache[pgKey] = Number(b.dataset.pg); RENDER.houses();
+    });
+    const tn = $('#tNew'); if (tn) tn.onclick = () => tenantFormSheet(0);
+    const cn = $('#cNew'); if (cn) cn.onclick = () => contractFormSheet(0);
+    const rn0 = $('#rNew'); if (rn0) rn0.onclick = () => roomFormSheet(0);
+    const doSearch = () => { S.cache[kwKey] = $('#hkw').value.trim(); S.cache[pgKey] = 1; RENDER.houses(); };
+    $('#hsearch').onclick = doSearch;
+    $('#hkw').onkeydown = e => { if (e.key === 'Enter') doSearch(); };
+  } catch(e) { $('#page').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+};
+
+async function roomSheet(id){
+  const d = await GET('house.roomDetail', {id});
+  const r = d.room, c = d.contract;
+  const cs = d.contracts || (c ? [c] : []);
+  const active = cs.filter(x => Number(x.status) === 1 || Number(x.status) === 4);
+  const bills = (d.bills||[]).map(b => '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #eef2f1;font-size:12.5px">'
+    + '<span>' + esc(b.period) + ' · ' + ['','租金','水费','电费','物业费','其他'][b.type] + '</span>'
+    + '<span><span class="money">¥' + money(b.amount) + '</span> ' + billPill(b.status) + '</span></div>').join('') || '<div class="hint">暂无账单</div>';
+  const cbox = active.length ? active.map(x => '<div style="padding:7px 0;border-bottom:1px dashed #eef2f1" data-ct="' + x.id + '">'
+      + '<div style="font-size:13px"><b>' + esc(x.tenant_name) + '</b> ' + esc(x.tenant_phone||'') + '</div>'
+      + '<div class="hint" style="margin:2px 0 0">' + esc(x.start_date) + ' ~ ' + esc(x.end_date) + ' · 合同 ' + esc(x.contract_no) + ' ></div></div>').join('')
+    : '<div class="hint">空置</div>';
+  const furn = (function(){ try { const a = JSON.parse(r.furniture || '[]'); return Array.isArray(a) ? a : []; } catch(e) { return []; } })();
+  openSheet('<h3>' + esc(r.building_name) + ' ' + esc(r.code) + '</h3>'
+    + '<dl class="kv"><dt>户型 / 面积</dt><dd>' + esc(r.layout) + ' / ' + esc(r.area) + '㎡</dd>'
+    + '<dt>月租 / 押金</dt><dd class="money">¥' + money(r.rent) + ' / ¥' + money(r.deposit) + '</dd>'
+    + '<dt>水电单价</dt><dd>' + r.water_price + ' 元/吨 · ' + r.elec_price + ' 元/度</dd>'
+    + (furn.length ? '<dt>家具 / 设施</dt><dd>' + furn.map(n => '<span class="pill b" style="margin:0 4px 4px 0">' + esc(n) + '</span>').join('') + '</dd>' : '') + '</dl>'
+    + '<div class="sect">在租租客（' + active.length + '）</div>' + cbox
+    + '<div class="sect">近期账单</div>' + bills
+    + (active.length ? '' : '<button class="btn" id="rmNewCt" style="margin-top:12px">+ 为该房间新建合同</button>')
+    + '<div class="rowbtns" style="margin-top:12px"><button class="btn sm ghost" id="rmEdit">✏️ 编辑房间</button><button class="btn sm ghost" id="rmDel" style="color:#8d1c13">删除房间</button></div>'
+    + '<button class="btn ghost" style="margin-top:10px" data-close>关闭</button>');
+  document.querySelectorAll('[data-ct]').forEach(el => el.onclick = () => { closeSheet(); contractSheet(Number(el.dataset.ct)); });
+  $('[data-close]').onclick = closeSheet;
+  const rn = $('#rmNewCt'); if (rn) rn.onclick = () => { closeSheet(); contractFormSheet(0, Number(r.id)); };
+  $('#rmEdit').onclick = () => { closeSheet(); roomFormSheet(Number(r.id)); };
+  $('#rmDel').onclick = async () => {
+    if (!confirm('删除房间「' + r.code + '」？会进回收站，可恢复。有生效合同或未结清账单时不能删。')) return;
+    try { await POST('house.roomDelete', {id:Number(r.id)}); toast('已移入回收站','ok'); closeSheet(); S.cache.hMode='rooms'; RENDER.houses(); }
+    catch(e) { toast(e.message,'err'); }
+  };
+}
+
+/* ---------- 租客详情（含证件照拍照/加密查看） ---------- */
+async function tenantSheet(id){
+  const d = await GET('tenant.detail', {id});
+  const t = d.tenant, cs = d.contracts || [];
+  const ct = cs.filter(x => Number(x.status) === 1 || Number(x.status) === 4).map(x =>
+    '<div style="padding:7px 0;border-bottom:1px dashed #eef2f1" data-ct="' + x.id + '">'
+    + '<div style="font-size:13px"><b>' + esc(x.contract_no) + '</b> ' + ctrPill(x.status) + '</div>'
+    + '<div class="hint" style="margin:2px 0 0">' + esc(x.building_name) + ' ' + esc(x.room_code) + ' · ' + esc(x.start_date) + '~' + esc(x.end_date) + '</div></div>').join('')
+    || '<div class="hint">暂无在租合同</div>';
+  const idRow = (side, label, exists) => '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #eef2f1">'
+    + '<span style="flex:1;font-size:13px">' + label + ' <span class="pill ' + (exists ? 'g' : 'n') + '">' + (exists ? '已加密上传' : '未上传') + '</span></span>'
+    + '<button class="btn sm ghost" data-idup="' + side + '">📷 拍照</button>'
+    + (exists ? '<button class="btn sm ghost" data-idview="' + side + '">查看</button>' : '') + '</div>';
+  openSheet('<h3>' + esc(t.name) + '</h3>'
+    + '<dl class="kv"><dt>手机号</dt><dd>' + esc(t.phone||'—') + '</dd>'
+    + '<dt>性别</dt><dd>' + ({1:'男',2:'女'}[t.gender] || '—') + '</dd>'
+    + '<dt>证件号</dt><dd>' + esc(t.id_card_masked || '未录入') + '</dd>'
+    + '<dt>紧急联系人</dt><dd>' + esc(t.emergency_name||'—') + ' ' + esc(t.emergency_phone||'') + '</dd></dl>'
+    + '<div class="sect">身份证照片（加密存储，查看需密码）</div>'
+    + idRow('front','身份证正面', t.id_front_exists)
+    + idRow('back','身份证反面', t.id_back_exists)
+    + '<div class="sect">在租合同</div>' + ct
+    + '<button class="btn ghost" style="margin-top:12px" id="tEdit">编辑档案</button>'
+    + '<button class="btn ghost" style="margin-top:8px" data-close>关闭</button>');
+  document.querySelectorAll('[data-ct]').forEach(el => el.onclick = () => { closeSheet(); contractSheet(Number(el.dataset.ct)); });
+  $('[data-close]').onclick = closeSheet;
+  $('#tEdit').onclick = () => tenantFormSheet(id);
+  let picking = '';
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*'; inp.capture = 'environment'; inp.style.display = 'none';
+  document.body.appendChild(inp);
+  document.querySelectorAll('[data-idup]').forEach(b => b.onclick = () => { picking = b.dataset.idup; inp.value = ''; inp.click(); });
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    toast('正在加密上传…');
+    const fd = new FormData(); fd.append('file', f);
+    try {
+      const res = await fetch(CFG.api + 'upload.php?r=idphoto&tenant_id=' + id + '&side=' + picking,
+        {method:'POST', body:fd, credentials:'same-origin', headers:{'X-CSRF-Token':S.csrf}});
+      const j = await res.json();
+      if (j.code === 2001) { kickLogin(); throw new Error('登录已失效'); }
+      if (j.code !== 0) throw new Error(j.msg || '上传失败');
+      toast('已加密保存','ok'); closeSheet(); tenantSheet(id);
+    } catch(e) { toast(e.message,'err'); }
+  };
+  document.querySelectorAll('[data-idview]').forEach(b => b.onclick = () => {
+    const pwd = prompt('请输入证件查看密码');
+    if (!pwd) return;
+    openImgViewer(CFG.api + 'index.php?r=tenant.idPhotoView&id=' + id + '&side=' + b.dataset.idview + '&pwd=' + encodeURIComponent(pwd));
+  });
+}
+
+/* ---------- 合同详情（手机拍照补传签字件） ---------- */
+async function contractSheet(id){
+  const d = await GET('contract.detail', {id});
+  const c = d.contract;
+  let signs = [];
+  try { const a = JSON.parse(c.sign_photos || '[]'); signs = (Array.isArray(a) ? a : []).map(x => typeof x === 'string' ? x : (x.url || '')).filter(Boolean); } catch(e) { signs = []; }
+  const bills = (d.bills||[]).slice(0, 8).map(b => '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #eef2f1;font-size:12.5px">'
+    + '<span>' + esc(b.period) + ' · ' + ['','租金','水费','电费','物业费','其他'][b.type] + '</span>'
+    + '<span><span class="money">¥' + money(b.amount) + '</span> ' + billPill(b.status) + '</span></div>').join('') || '<div class="hint">暂无账单</div>';
+  openSheet('<h3>' + esc(c.contract_no) + '</h3>'
+    + '<dl class="kv"><dt>状态</dt><dd>' + (ctrPill(c.status) || '—') + '</dd>'
+    + '<dt>房间</dt><dd>' + esc(c.building_name) + ' ' + esc(c.room_code) + '</dd>'
+    + '<dt>租客</dt><dd>' + esc(c.tenant_name) + ' ' + esc(c.tenant_phone||'') + '</dd>'
+    + '<dt>租期</dt><dd>' + esc(c.start_date) + ' ~ ' + esc(c.end_date) + '</dd>'
+    + '<dt>月租 / 押金</dt><dd class="money">¥' + money(c.rent) + ' / ¥' + money(c.deposit) + '</dd>'
+    + '<dt>签约方式</dt><dd>' + (c.sign_mode === 'upload' ? '上传已签字制式合同' : '模板打印 + 手写签字') + '</dd>'
+    + '<dt>合同照片</dt><dd>' + (signs.length ? signs.map(u => '<img src="' + esc(u) + '" style="width:70px;height:70px;object-fit:cover;border-radius:8px;margin:0 6px 6px 0;border:1px solid var(--line)">').join('') : '<span class="hint">未上传</span>') + '</dd></dl>'
+    + '<div class="rowbtns"><button class="btn sm ghost" id="ctEdit">✏️ 编辑</button><button class="btn sm ghost" id="ctPrint">🖨 打印</button><button class="btn sm" id="ctShot">📷 拍照签字件</button></div>'
+    + '<div class="rowbtns" style="margin-top:8px"><button class="btn sm ghost" id="ctRenew">🔄 续租</button><button class="btn sm ghost" id="ctStop" style="color:#8d1c13">终止合同</button></div>'
+    + '<div class="hint">续租：从当前到期日次日起新签一份合同（原合同转「已到期」）；终止：立即结束合同并释放房间，都要留日志。</div>'
+    + '<div class="sect">账单</div>' + bills
+    + '<button class="btn ghost" style="margin-top:14px" data-close>关闭</button>');
+  $('[data-close]').onclick = closeSheet;
+  $('#ctEdit').onclick = () => { closeSheet(); contractFormSheet(id); };
+  $('#ctRenew').onclick = async () => {
+    const m = prompt('续租几个月？（1~60，默认 12）', '12');
+    if (m === null) return;
+    const months = Number(m);
+    if (!months || months < 1 || months > 60) return toast('月数需 1~60','err');
+    if (!confirm('从 ' + c.end_date + ' 次日开始续租 ' + months + ' 个月？原合同会转为已到期。')) return;
+    try { const d = await POST('contract.renew', {id:Number(id), months}); toast('已续租：' + d.contract_no + '（' + d.start_date + '~' + d.end_date + '）','ok'); closeSheet(); contractSheet(Number(d.id)); }
+    catch(e) { toast(e.message,'err'); }
+  };
+  $('#ctStop').onclick = async () => {
+    const reason = prompt('终止原因（会写入合同和审计日志）', '协商终止');
+    if (reason === null) return;
+    if (!confirm('确认终止合同 ' + c.contract_no + '？房间会释放，操作不可撤销（但留有日志）。')) return;
+    try { await POST('contract.terminate', {id:Number(id), reason:reason || '协商终止'}); toast('合同已终止','ok'); closeSheet(); S.cache.hMode='contracts'; RENDER.houses(); }
+    catch(e) { toast(e.message,'err'); }
+  };
+  $('#ctPrint').onclick = async () => {
+    try {
+      const doc = await GET('contract.doc', {id});
+      const w = window.open('', '_blank');
+      if (!w) return toast('浏览器拦截了新窗口','err');
+      w.document.write(doc.html); w.document.close();
+    } catch(e) { toast(e.message,'err'); }
+  };
+  let picking = false;
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*'; inp.capture = 'environment'; inp.multiple = true; inp.style.display = 'none';
+  document.body.appendChild(inp);
+  $('#ctShot').onclick = () => { if (picking) return; inp.value = ''; inp.click(); };
+  inp.onchange = async () => {
+    const files = Array.from(inp.files || []);
+    if (!files.length) return;
+    picking = true;
+    try {
+      for (const f of files) signs.push(await uploadImage(f));
+      await POST('contract.signSave', {id:Number(id), photos:signs.map(u => ({url:u, name:'签字件'}))});
+      toast('签字件已上传（' + files.length + ' 张）','ok'); closeSheet(); contractSheet(id);
+    } catch(e) { toast(e.message,'err'); }
+    finally { picking = false; }
+  };
+}
+
+function openImgViewer(url){
+  const w = window.open('', '_blank');
+  if (!w) return toast('浏览器拦截了新窗口，请允许后重试','err');
+  w.document.write('<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;height:100vh"><img src="' + url + '" style="max-width:100%;max-height:100%"><p style="position:fixed;bottom:10px;color:#ccc;font-size:12px">证件照片仅本人查看，关闭页面即退出</p></body>');
+  w.document.close();
+}
+
+/* ---------- 手机端新增/编辑租客 ---------- */
+async function tenantFormSheet(id){
+  let t = {name:'',phone:'',gender:0,id_card:'',emergency_name:'',emergency_phone:'',remark:'',status:1};
+  if (id) { const d = await GET('tenant.detail', {id}); t = d.tenant; }
+  openSheet('<h3>' + (id ? '编辑租客' : '新增租客') + '</h3>'
+    + '<div class="sh-row"><label>姓名 *</label><input id="tn" value="' + esc(t.name||'') + '"></div>'
+    + '<div class="sh-row"><label>手机号</label><input id="tp" inputmode="tel" value="' + esc(t.phone||'') + '"></div>'
+    + '<div class="sh-row"><label>性别</label><select id="tg"><option value="0"' + (!t.gender?' selected':'') + '>未填</option><option value="1"' + (Number(t.gender)===1?' selected':'') + '>男</option><option value="2"' + (Number(t.gender)===2?' selected':'') + '>女</option></select></div>'
+    + '<div class="sh-row"><label>身份证号</label><input id="ti" value="' + esc(t.id_card || '') + '" placeholder="' + (id ? '已录入可不改' : '18 位') + '"></div>'
+    + '<div class="sh-row"><label>紧急联系人</label><input id="ten" value="' + esc(t.emergency_name||'') + '"></div>'
+    + '<div class="sh-row"><label>紧急联系电话</label><input id="tep" inputmode="tel" value="' + esc(t.emergency_phone||'') + '"></div>'
+    + '<div class="sh-row"><label>备注</label><textarea id="tr" rows="2">' + esc(t.remark||'') + '</textarea></div>'
+    + '<button class="btn" id="tsave" style="margin-top:12px">保存</button><button class="btn ghost" style="margin-top:8px" data-close>取消</button>');
+  $('[data-close]').onclick = closeSheet;
+  $('#tsave').onclick = async () => {
+    const name = $('#tn').value.trim();
+    if (!name) return toast('请填写姓名','err');
+    try {
+      const d = await POST('tenant.save', {id:Number(id||0), name, phone:$('#tp').value.trim(), gender:Number($('#tg').value),
+        id_card:$('#ti').value.trim(), emergency_name:$('#ten').value.trim(), emergency_phone:$('#tep').value.trim(),
+        remark:$('#tr').value.trim(), status:id ? Number(t.status) : 1});
+      toast(id ? '已保存' : '租客已创建','ok'); closeSheet();
+      if (id) tenantSheet(id); else { S.cache.hMode='tenants'; S.cache['hp_tenants']=1; RENDER.houses(); }
+      return d;
+    } catch(e) { toast(e.message,'err'); }
+  };
+}
+
+/* ---------- 手机端新建/编辑合同 ---------- */
+async function contractFormSheet(id, presetRoom){
+  const [rooms, tenants, tpls] = await Promise.all([
+    GET('house.rooms', {size:100}), GET('tenant.list', {size:100}), GET('system.tplList', {})
+  ]);
+  let c = {room_id:presetRoom||'', tenant_id:'', start_date:today(), end_date:'', rent:'', deposit:'',
+           pay_cycle:1, remark:'', sign_mode:'template', tpl_id: (tpls.list&&tpls.list[0]?tpls.list[0].id:'')};
+  if (id) { const d = await GET('contract.detail', {id}); c = d.contract; }
+  const activeOf = r => (r.contracts||[]).filter(x => Number(x.status)===1 || Number(x.status)===4);
+  const pool = id ? rooms.list : rooms.list.filter(r => activeOf(r).length === 0);
+  if (!pool.length) return toast('没有空置房间，无法新建合同','err');
+  const rOpts = pool.map(r => '<option value="' + r.id + '"' + (Number(r.id)===Number(c.room_id)?' selected':'') + '>' + esc(r.building_name + ' ' + r.code + '（¥' + money(r.rent) + '）') + '</option>').join('');
+  const tOpts = tenants.list.map(t => '<option value="' + t.id + '"' + (Number(t.id)===Number(c.tenant_id)?' selected':'') + '>' + esc(t.name + ' ' + (t.phone||'')) + '</option>').join('');
+  const occ = id ? '' : rooms.list.filter(r => activeOf(r).length && !pool.some(p => p.id === r.id))
+      .map(r => '<div class="hint">已出租：' + esc(r.building_name + ' ' + r.code) + ' · 合同 ' + esc(activeOf(r)[0].contract_no) + '</div>').join('');
+  openSheet('<h3>' + (id ? '编辑合同' : '新建合同') + '</h3>'
+    + '<div class="sh-row"><label>出租房间（仅空置）</label><select id="cr">' + rOpts + '</select></div>'
+    + '<div class="sh-row"><label>租客</label><select id="ct">' + tOpts + '</select></div>'
+    + '<div class="sh-row"><label>起租日</label><input id="cs" type="date" value="' + esc(c.start_date||today()) + '"></div>'
+    + '<div class="sh-row"><label>到期日</label><input id="ce" type="date" value="' + esc(c.end_date||'') + '"></div>'
+    + '<div class="sh-row"><label>月租金</label><input id="crm" type="number" inputmode="decimal" value="' + esc(c.rent||'') + '"></div>'
+    + '<div class="sh-row"><label>押金</label><input id="cd" type="number" inputmode="decimal" value="' + esc(c.deposit||'') + '"></div>'
+    + '<div class="sh-row"><label>付款周期</label><select id="cp"><option value="1"' + (Number(c.pay_cycle)===1?' selected':'') + '>月付</option><option value="3"' + (Number(c.pay_cycle)===3?' selected':'') + '>季付</option><option value="6"' + (Number(c.pay_cycle)===6?' selected':'') + '>半年付</option><option value="12"' + (Number(c.pay_cycle)===12?' selected':'') + '>年付</option></select></div>'
+    + '<div class="sh-row"><label>补充条款</label><textarea id="cb" rows="2">' + esc(c.remark||'') + '</textarea></div>'
+    + (occ ? '<div class="hint">' + occ + '</div>' : '')
+    + '<div class="hint">保存后可在此合同详情里拍照上传已签字的纸质合同；同一房间同一时间段只能有一份合同。</div>'
+    + '<button class="btn" id="csave" style="margin-top:12px">保存</button><button class="btn ghost" style="margin-top:8px" data-close>取消</button>');
+  $('[data-close]').onclick = closeSheet;
+  $('#csave').onclick = async () => {
+    const room_id = Number($('#cr').value), tenant_id = Number($('#ct').value);
+    const start_date = $('#cs').value, end_date = $('#ce').value;
+    if (!room_id || !tenant_id || !start_date || !end_date) return toast('房间、租客、起止日期都要填','err');
+    const rent = $('#crm').value.trim(), deposit = $('#cd').value.trim();
+    if (!rent) return toast('请填月租金','err');
+    try {
+      const d = await POST('contract.save', {id:Number(id||0), room_id, tenant_id, start_date, end_date,
+        rent, deposit:deposit||0, pay_cycle:Number($('#cp').value), remark:$('#cb').value.trim(),
+        sign_mode: id ? (c.sign_mode||'template') : 'template', tpl_id: Number(c.tpl_id||0), photos:c.photos||'', files:c.files||''});
+      toast(id ? '合同已保存' : '合同已创建：' + (d.contract_no||''),'ok'); closeSheet();
+      const nid = id || d.id;
+      if (nid) contractSheet(Number(nid)); else { S.cache.hMode='contracts'; RENDER.houses(); }
+    } catch(e) { toast(e.message,'err'); }
+  };
+}
+
+/* ---------- 手机端新增/编辑房间 ---------- */
+async function roomFormSheet(id){
+  const bs = await GET('house.buildings');
+  let r = {building_id:(bs.list[0]||{}).id, code:'', layout:'', area:'', rent:'', deposit:'',
+           water_price:4.5, elec_price:1.2, remark:'', furniture:[], photos:[], files:[]};
+  if (id) {
+    const d = await GET('house.roomDetail', {id});
+    r = d.room;
+    try { r.furniture = JSON.parse(r.furniture || '[]'); } catch(e) { r.furniture = []; }
+    try { r.photos = JSON.parse(r.photos || '[]'); } catch(e) { r.photos = []; }
+    try { r.files = JSON.parse(r.files || '[]'); } catch(e) { r.files = []; }
+  }
+  if (!bs.list.length) return toast('请先在电脑端新建楼栋','err');
+  const bOpts = bs.list.map(b => '<option value="' + b.id + '"' + (Number(b.id) === Number(r.building_id) ? ' selected' : '') + '>' + esc(b.name) + '</option>').join('');
+  const furnStr = Array.isArray(r.furniture) ? r.furniture.join('、') : '';
+  openSheet('<h3>' + (id ? '编辑房间' : '新增房间') + '</h3>'
+    + '<div class="sh-row"><label>楼栋</label><select id="rb">' + bOpts + '</select></div>'
+    + '<div class="sh-row"><label>房号 *</label><input id="rc" value="' + esc(r.code||'') + '" placeholder="如 1503"></div>'
+    + '<div class="sh-row"><label>户型</label><input id="rl" value="' + esc(r.layout||'') + '" placeholder="如 一室一厅"></div>'
+    + '<div class="sh-row"><label>面积（㎡）</label><input id="ra" type="number" inputmode="decimal" value="' + esc(r.area||'') + '"></div>'
+    + '<div class="sh-row"><label>月租金</label><input id="rr" type="number" inputmode="decimal" value="' + esc(r.rent||'') + '"></div>'
+    + '<div class="sh-row"><label>押金</label><input id="rd" type="number" inputmode="decimal" value="' + esc(r.deposit||'') + '"></div>'
+    + '<div class="sh-row"><label>水费单价（元/吨）</label><input id="rw" type="number" inputmode="decimal" value="' + esc(r.water_price||4.5) + '"></div>'
+    + '<div class="sh-row"><label>电费单价（元/度）</label><input id="re" type="number" inputmode="decimal" value="' + esc(r.elec_price||1.2) + '"></div>'
+    + '<div class="sh-row"><label>家具 / 设施</label><textarea id="rf" rows="2" placeholder="用顿号或逗号分隔，如：床、衣柜、空调">' + esc(furnStr) + '</textarea></div>'
+    + '<div class="sh-row"><label>备注</label><textarea id="rm" rows="2">' + esc(r.remark||'') + '</textarea></div>'
+    + '<div class="hint">房屋照片请在电脑端上传；手机上主要改价格、户型、家具。删除房间需无生效合同且无未结清账单。</div>'
+    + '<button class="btn" id="rrSave" style="margin-top:12px">保存</button><button class="btn ghost" style="margin-top:8px" data-close>取消</button>');
+  $('[data-close]').onclick = closeSheet;
+  $('#rrSave').onclick = async () => {
+    const bid = Number($('#rb').value), code = $('#rc').value.trim();
+    if (!bid || !code) return toast('楼栋和房号必填','err');
+    const rent = $('#rr').value.trim();
+    if (!rent || Number(rent) <= 0) return toast('月租金必须大于 0','err');
+    const furn = $('#rf').value.split(/[、,，\s]+/).map(x => x.trim()).filter(Boolean).slice(0, 30);
+    try {
+      const d = await POST('house.roomSave', {id:Number(id||0), building_id:bid, code,
+        layout:$('#rl').value.trim(), area:$('#ra').value.trim(), rent, deposit:$('#rd').value.trim()||0,
+        water_price:$('#rw').value.trim()||4.5, elec_price:$('#re').value.trim()||1.2,
+        remark:$('#rm').value.trim(), furniture:furn, photos:r.photos||[], files:r.files||[]});
+      toast(id ? '房间已保存' : '房间已创建','ok'); closeSheet();
+      const nid = id || d.id;
+      if (nid) roomSheet(Number(nid)); else { S.cache.hMode='rooms'; RENDER.houses(); }
+    } catch(e) { toast(e.message,'err'); }
+  };
+}
+/* ---------- 水电抄表（手机） ---------- */
+RENDER.meters = async () => {
+  $('#page').innerHTML = '<div class="empty">加载中…</div>';
+  S.cache.meterPeriod = S.cache.meterPeriod || curPeriod();
+  S.cache.meterBid = S.cache.meterBid || 0;
+  S.cache.meterKw = S.cache.meterKw || '';
+  S.cache.meterStatus = S.cache.meterStatus || '';
+  S.cache.meterPage = S.cache.meterPage || 1;
+  try {
+    const [d, bs] = await Promise.all([
+      GET('meter.roomMeters', {period:S.cache.meterPeriod, building_id:S.cache.meterBid||0}),
+      GET('house.buildings')
+    ]);
+    const kw = S.cache.meterKw.trim();
+    const status = S.cache.meterStatus;
+    const list = (d.list||[]).filter(r => (!kw || (r.building_name + r.code).indexOf(kw) >= 0)
+      && (status === '' || (status === 'done' ? !!r.meter_id : !r.meter_id)));
+    const todoCnt = (d.list||[]).filter(r => !r.meter_id).length;
+    const doneCnt = (d.list||[]).length - todoCnt;
+    const SIZE = 10, page = S.cache.meterPage;
+    const rows = list.slice((page - 1) * SIZE, page * SIZE);
+    const bOpts = [{id:0,name:'全部楼栋'}].concat(bs.list||[]).map(b =>
+      '<option value="' + b.id + '"' + (Number(b.id) === Number(S.cache.meterBid) ? ' selected' : '') + '>' + esc(b.name) + '</option>').join('');
+    $('#page').innerHTML = '<div style="display:flex;gap:8px;margin-bottom:10px">'
+      + '<input type="month" id="mtP" value="' + S.cache.meterPeriod + '" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:9px;background:#fff">'
+      + '<select id="mtB" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:9px;background:#fff">' + bOpts + '</select></div>'
+      + '<div class="seg" style="margin-bottom:8px">'
+      + [['','全部'],['todo','待抄'],['done','已抄']].map(([k,t]) =>
+          '<button data-mstat="' + k + '"' + (S.cache.meterStatus === k ? ' class="on"' : '') + '>' + t + '</button>').join('')
+      + '</div>'
+      + '<div class="hint" style="margin:-2px 0 8px">共 ' + (d.list||[]).length + ' 间 · 待抄 ' + todoCnt + ' · 已抄 ' + doneCnt + '</div>'
+      + '<div style="display:flex;gap:8px;margin-bottom:10px">'
+      + '<input id="mtKw" placeholder="搜房号 / 楼栋" value="' + esc(S.cache.meterKw) + '" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;font-size:13.5px">'
+      + '<button class="btn sm" id="mtSearch">搜索</button></div>'
+      + (rows.length ? rows.map(r => {
+          const ws = r.meter_id ? r.water_start : (r.last_water != null ? r.last_water : 0);
+          const es = r.meter_id ? r.elec_start : (r.last_elec != null ? r.last_elec : 0);
+          const we = r.meter_id ? r.water_end : '';
+          const ee = r.meter_id ? r.elec_end : '';
+          return '<div class="card" data-mr="' + r.room_id + '" data-ws="' + ws + '" data-es="' + es + '">'
+            + '<div class="top"><b>' + esc(r.building_name) + ' ' + esc(r.code) + '</b>' + (r.meter_id ? '<span class="pill g">已抄</span>' : '<span class="pill a">待抄</span>') + '</div>'
+            + '<div class="meta">水 ' + r.water_price + ' 元/吨　电 ' + r.elec_price + ' 元/度' + (r.meter_id ? '　本期水 ¥' + money(r.water_fee) + ' / 电 ¥' + money(r.elec_fee) : '') + '</div>'
+            + '<div style="display:flex;gap:8px;margin-top:8px">'
+            + '<label style="flex:1;font-size:12.5px">水表止数<br><span class="hint">上期 ' + ws + '</span><input class="mt-in" data-t="w" inputmode="decimal" value="' + esc(we) + '" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:4px"></label>'
+            + '<label style="flex:1;font-size:12.5px">电表止数<br><span class="hint">上期 ' + es + '</span><input class="mt-in" data-t="e" inputmode="decimal" value="' + esc(ee) + '" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:4px"></label>'
+            + '</div>'
+            + '<button class="btn sm" data-msave="' + r.room_id + '" style="margin-top:8px">保存并同步账单</button>'
+            + '</div>';
+        }).join('') : '<div class="empty">' + (kw ? '没有匹配的房间' : '本月没有需要抄表的在租房间') + '</div>')
+      + pagerHTML(list.length, page, SIZE)
+      + '<button class="btn ghost" id="mtSync" style="margin-top:8px">把本月已抄水电同步到账单</button>';
+    $('#mtP').onchange = e => { S.cache.meterPeriod = e.target.value; S.cache.meterPage = 1; RENDER.meters(); };
+    $('#mtB').onchange = e => { S.cache.meterBid = Number(e.target.value); S.cache.meterPage = 1; RENDER.meters(); };
+    document.querySelectorAll('[data-mstat]').forEach(b => b.onclick = () => {
+      S.cache.meterStatus = b.dataset.mstat; S.cache.meterPage = 1; RENDER.meters();
+    });
+    document.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => {
+      if (b.disabled) return; S.cache.meterPage = Number(b.dataset.pg); RENDER.meters();
+    });
+    const doS = () => { S.cache.meterKw = $('#mtKw').value.trim(); S.cache.meterPage = 1; RENDER.meters(); };
+    $('#mtSearch').onclick = doS;
+    $('#mtKw').onkeydown = e => { if (e.key === 'Enter') doS(); };
+    document.querySelectorAll('[data-msave]').forEach(btn => btn.onclick = async () => {
+      const card = btn.closest('[data-mr]');
+      const we = card.querySelector('[data-t="w"]').value.trim();
+      const ee = card.querySelector('[data-t="e"]').value.trim();
+      const ws = Number(card.dataset.ws), es = Number(card.dataset.es);
+      if (!we || !ee) return toast('水和电的止数都要填','err');
+      if (Number(we) < ws || Number(ee) < es) return toast('止数不能小于上期读数','err');
+      btn.disabled = true; btn.textContent = '保存中…';
+      try {
+        const d = await POST('meter.save', {room_id:Number(btn.dataset.msave), period:S.cache.meterPeriod,
+          water_start:ws, water_end:Number(we), elec_start:es, elec_end:Number(ee)});
+        toast('已保存：水费 ¥' + d.water_fee + '，电费 ¥' + d.elec_fee + '，已同步账单','ok');
+        RENDER.meters();
+      } catch(e) { toast(e.message,'err'); btn.disabled = false; btn.textContent = '保存并同步账单'; }
+    });
+    $('#mtSync').onclick = async () => {
+      if (!confirm('把「' + S.cache.meterPeriod + '」已抄表的水电金额同步到账单？')) return;
+      try { const r = await POST('meter.sync', {period:S.cache.meterPeriod, building_id:S.cache.meterBid||0});
+        toast('同步完成：新建 ' + r.created + '，更新 ' + r.updated + '，无变化 ' + r.unchanged,'ok'); RENDER.meters(); }
+      catch(e) { toast(e.message,'err'); }
+    };
+  } catch(e) { $('#page').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+};
+
+RENDER.bills = async () => {
+  if (S.role === 'tenant') return tenantBills();
+  $('#page').innerHTML = '<div class="empty">加载中…</div>';
+  S.cache.billPeriod = S.cache.billPeriod || curPeriod();
+  S.cache.billKw = S.cache.billKw || '';
+  S.cache.billPage = S.cache.billPage || 1;
+  S.cache.billFlag = S.cache.billFlag || '';
+  try {
+    const d = await GET('bill.list', {period:S.cache.billPeriod, page:S.cache.billPage, size:10, keyword:S.cache.billKw, flag:S.cache.billFlag});
+    const totalUnpaid = d.list.filter(b => b.status !== 1 && b.status !== 3).reduce((s,b) => s + (Number(b.amount)-Number(b.paid_amount)), 0);
+    $('#page').innerHTML = '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">'
+      + '<input type="month" id="pSel" value="' + S.cache.billPeriod + '" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:9px;background:#fff">'
+      + '</div>'
+      + '<div class="seg" style="margin-bottom:8px">'
+      + [['','全部'],['overdue','逾期'],['unpaid','待收'],['paid','已收']].map(([k,t]) =>
+          '<button data-bflag="' + k + '"' + (S.cache.billFlag === k ? ' class="on"' : '') + '>' + t + '</button>').join('')
+      + '</div>'
+      + '<div style="display:flex;gap:8px;margin-bottom:10px">'
+      + '<input id="bkw" placeholder="搜房号 / 楼栋 / 租客 / 账单号" value="' + esc(S.cache.billKw) + '" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;font-size:13.5px">'
+      + '<button class="btn sm" id="bsearch">搜索</button></div>'
+      + '<div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><div class="v">' + d.total + '<small>笔</small></div><div class="k">本期账单</div></div>'
+      + '<div class="kpi red"><div class="v">' + money(totalUnpaid) + '</div><div class="k">本期未收</div></div></div>'
+      + (d.list.length ? d.list.map(b => '<div class="card">'
+          + '<div class="top"><b>' + esc(b.building_name) + ' ' + esc(b.room_code) + '</b>' + ((b.status !== 1 && b.status !== 3 && String(b.due_date) < today()) ? '<span class="pill r">逾期</span>' : billPill(b.status)) + '</div>'
+          + '<div class="meta">' + esc(b.tenant_name||'—') + ' · ' + ['','租金','水费','电费','物业费','其他'][b.type] + ' · 应收日 ' + esc(b.due_date) + '</div>'
+          + '<div class="meta">应收 <span class="money">¥' + money(b.amount) + '</span>　已收 <span class="money">¥' + money(b.paid_amount) + '</span></div>'
+          + (b.status !== 1 && b.status !== 3 ? '<div class="rowbtns"><button class="btn sm" data-pay="' + b.id + '" data-left="' + (Number(b.amount)-Number(b.paid_amount)).toFixed(2) + '">登记收款</button>'
+              + '<button class="btn sm ghost" data-disc="' + b.id + '">减免</button></div>' : '')
+          + (Number(b.paid_amount) > 0 ? '<div class="rowbtns"><button class="btn sm ghost" data-rev="' + b.id + '" data-no="' + esc(b.bill_no) + '">撤销收款</button></div>' : '')
+          + '</div>').join('') : '<div class="empty">本期没有账单</div>')
+      + pagerHTML(d.total, S.cache.billPage, 10);
+    $('#pSel').onchange = e => { S.cache.billPeriod = e.target.value; S.cache.billPage = 1; RENDER.bills(); };
+    document.querySelectorAll('[data-bflag]').forEach(b => b.onclick = () => {
+      S.cache.billFlag = b.dataset.bflag; S.cache.billPage = 1; RENDER.bills();
+    });
+    document.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => {
+      if (b.disabled) return; S.cache.billPage = Number(b.dataset.pg); RENDER.bills();
+    });
+    const doBS = () => { S.cache.billKw = $('#bkw').value.trim(); S.cache.billPage = 1; RENDER.bills(); };
+    $('#bsearch').onclick = doBS;
+    $('#bkw').onkeydown = e => { if (e.key === 'Enter') doBS(); };
+    document.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => paySheet(b.dataset.pay, Number(b.dataset.left)));
+    document.querySelectorAll('[data-rev]').forEach(b => b.onclick = () => revokePay(b.dataset.rev, b.dataset.no));
+    document.querySelectorAll('[data-disc]').forEach(b => b.onclick = () => discSheet(b.dataset.disc));
+  } catch(e) { $('#page').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+};
+
+function qrHTML(ch, amount){
+  if (!ch || !ch.enabled) return '';
+  return '<div style="text-align:center;border:1px dashed var(--line);border-radius:10px;padding:10px;margin-top:10px;background:#fff">'
+    + '<div class="hint" style="margin:0 0 6px">' + esc(ch.name) + '收款码 · 应付 ¥' + money(amount) + '</div>'
+    + '<img src="' + esc(ch.qr) + '" style="width:170px;max-height:170px;object-fit:contain;border-radius:8px">'
+    + '<div class="hint" style="margin:6px 0 0">长按图片可保存 / 识别，付款后按下方按钮确认</div></div>';
+}
+async function revokePay(id, no){
+  if (!confirm('撤销账单 ' + (no||'') + ' 的收款？账单会回到未收状态。')) return;
+  try { await POST('bill.revoke', {id:Number(id)}); toast('已撤销收款','ok'); RENDER.bills(); }
+  catch(e) { toast(e.message,'err'); }
+}
+async function paySheet(id, left){
+  let ch = null;
+  try { ch = await GET('pay.channels'); } catch(e) { ch = null; }
+  openSheet('<h3>收款</h3>'
+    + '<div class="hint">应收欠款 <b>¥' + money(left) + '</b>。租客扫码付款后，点「确认收款」登记到账；也可直接手工登记。</div>'
+    + (ch ? qrHTML(ch.wx, left) + qrHTML(ch.alipay, left) : '')
+    + '<div class="sh-row" style="margin-top:10px"><label>本次收款金额（元）</label><input id="pa" type="number" step="0.01" value="' + left + '"></div>'
+    + '<div class="sh-row"><label>收款方式</label><select id="pm"><option value="1">微信</option><option value="2">支付宝</option><option value="3">银行转账</option><option value="4">现金</option></select></div>'
+    + '<div class="sh-row"><label>备注</label><input id="pr" placeholder="选填"></div>'
+    + '<button class="btn" id="pok">确认收款</button><button class="btn ghost" style="margin-top:8px" data-close>取消</button>');
+  $('[data-close]').onclick = closeSheet;
+  $('#pok').onclick = async () => {
+    const amount = Number($('#pa').value);
+    if (!(amount > 0)) return toast('请输入收款金额','err');
+    try { await POST('bill.pay', {id:Number(id), amount, method:Number($('#pm').value), remark:$('#pr').value.trim()}); toast('收款已登记','ok'); closeSheet(); RENDER.bills(); }
+    catch(e) { toast(e.message,'err'); }
+  };
+}
+function discSheet(id){
+  openSheet('<h3>账单减免</h3>'
+    + '<div class="sh-row"><label>减免后应收金额</label><input id="da" type="number" step="0.01" placeholder="如 2600"></div>'
+    + '<div class="hint">减免会写入审计日志，便于事后核对。</div>'
+    + '<button class="btn" id="dok" style="margin-top:12px">确认减免</button><button class="btn ghost" style="margin-top:8px" data-close>取消</button>');
+  $('[data-close]').onclick = closeSheet;
+  $('#dok').onclick = async () => {
+    try { await POST('bill.discount', {id:Number(id), amount:Number($('#da').value)}); toast('已更新','ok'); closeSheet(); RENDER.bills(); }
+    catch(e) { toast(e.message,'err'); }
+  };
+}
+
+/* ---------- 报修 ---------- */
+RENDER.repairs = async () => {
+  if (S.role === 'tenant') return tenantRepairs();
+  $('#page').innerHTML = '<div class="empty">加载中…</div>';
+  try {
+    const d = await GET('repair.list', {size:50});
+    $('#page').innerHTML = (d.list.length ? d.list.map(r => '<div class="card">'
+      + '<div class="top"><b>#' + r.id + ' ' + esc(r.building_name) + ' ' + esc(r.room_code) + ' · ' + esc(r.type) + '</b>' + repairPill(r.status) + '</div>'
+      + '<div class="meta">' + esc(r.content) + '</div>'
+      + '<div class="meta">' + esc(r.created_at) + '　处理人：' + esc(r.handler||'—') + '</div>'
+      + (r.status !== 2 && r.status !== 3 ? '<div class="rowbtns"><button class="btn sm" data-adv="' + r.id + '" data-st="' + (r.status+1) + '">设为' + (r.status===0?'处理中':'已完成') + '</button>'
+          + '<button class="btn sm ghost" data-dtl="' + r.id + '">详情</button></div>' : '<div class="rowbtns"><button class="btn sm ghost" data-dtl="' + r.id + '">详情</button></div>')
+      + '</div>').join('') : '<div class="empty">暂无报修工单</div>');
+    document.querySelectorAll('[data-adv]').forEach(b => b.onclick = async () => {
+      try { await POST('repair.update', {id:Number(b.dataset.adv), status:Number(b.dataset.st)}); toast('状态已更新','ok'); RENDER.repairs(); }
+      catch(e) { toast(e.message,'err'); }
+    });
+    document.querySelectorAll('[data-dtl]').forEach(b => b.onclick = () => repairDetail(b.dataset.dtl));
+  } catch(e) { $('#page').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+};
+async function repairDetail(id){
+  const d = await GET('repair.detail', {id});
+  const p = d.repair;
+  const imgs = (p.images||[]).map(u => '<img src="' + esc(u) + '" style="width:96px;height:96px;object-fit:cover;border-radius:8px;margin-right:6px">').join('');
+  openSheet('<h3>工单 #' + p.id + '</h3><dl class="kv">'
+    + '<dt>房间</dt><dd>' + esc(p.building_name) + ' ' + esc(p.room_code) + '</dd>'
+    + '<dt>类型</dt><dd>' + esc(p.type) + ' / 优先级' + ['','低','中','高'][p.priority] + '</dd>'
+    + '<dt>描述</dt><dd>' + esc(p.content) + '</dd>'
+    + '<dt>状态</dt><dd>' + ['待处理','处理中','已完成','已关闭'][p.status] + '</dd>'
+    + '<dt>处理人</dt><dd>' + esc(p.handler||'—') + '</dd>'
+    + '<dt>提交时间</dt><dd>' + esc(p.created_at) + '</dd>'
+    + '<dt>处理说明</dt><dd>' + esc(p.feedback||'—') + '</dd></dl>'
+    + (imgs ? '<div class="sect">现场照片</div><div>' + imgs + '</div>' : '')
+    + '<button class="btn ghost" style="margin-top:14px" data-close>关闭</button>');
+  $('[data-close]').onclick = closeSheet;
+}
+
+/* ---------- 公告 ---------- */
+RENDER.notices = async () => {
+  $('#page').innerHTML = '<div class="empty">加载中…</div>';
+  try {
+    const d = await GET('notice.list', {size:20});
+    $('#page').innerHTML = d.list.length ? d.list.map(n => '<div class="card">'
+      + '<div class="top"><b>' + esc(n.title) + '</b>' + (n.status===1?'<span class="pill g">已发布</span>':'<span class="pill n">草稿</span>') + '</div>'
+      + '<div class="meta">' + esc(n.publish_at || n.created_at) + '</div>'
+      + '<div class="note" style="box-shadow:none;padding:10px 0 0;font-size:13px">' + esc(n.content||'') + '</div></div>').join('')
+      : '<div class="empty">暂无公告</div>';
+  } catch(e) { $('#page').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+};
+
+/* ---------- 我的 ---------- */
+RENDER.mine = async () => {
+  const u = S.user || {};
+  $('#page').innerHTML = '<div class="card"><dl class="kv">'
+    + '<dt>登录名</dt><dd>' + esc(u.username) + '</dd>'
+    + '<dt>姓名</dt><dd>' + esc(u.real_name||'—') + '</dd>'
+    + '<dt>角色</dt><dd>' + esc({admin:'超级管理员',landlord:'房东/员工',tenant:'租客'}[u.role]||'') + '</dd>'
+    + '<dt>手机号</dt><dd>' + esc(u.phone||'—') + '</dd>'
+    + '<dt>绑定邮箱</dt><dd>' + esc(u.email||'未绑定') + '</dd></dl></div>'
+    + (u.need_pwd_rotate ? '<div class="card" style="color:#a85d00;font-size:12.5px">口令已超过 90 天未更换，请及时修改。</div>' : '')
+    + '<button class="btn ghost" id="btnPwd" style="margin-bottom:10px">邮箱验证码改密</button>'
+    + '<button class="btn ghost" id="btnBind" style="margin-bottom:10px">绑定 / 换绑邮箱</button>'
+    + '<button class="btn red" id="btnOut">退出登录</button>'
+    + '<div class="hint" style="text-align:center;margin-top:18px">' + (S.role==='tenant'?'租客自助端':'管理端') + ' · 会话 30 分钟无操作自动退出</div>';
+  $('#btnPwd').onclick = pwdSheet;
+  $('#btnBind').onclick = () => bindMailSheet();
+  $('#btnOut').onclick = async () => {
+    try { await POST('auth.logout', {}); } catch(e) {}
+    kickLogin();
+  };
+};
+function pwdSheet(){
+  const u = S.user || {};
+  if (!u.email) { bindMailSheet(true); return; }
+  openSheet('<h3>修改口令</h3>'
+    + '<div class="hint">验证码将发送到 ' + esc(u.email) + '</div>'
+    + '<div class="sh-row"><label>邮箱验证码</label>'
+    + '<div style="display:flex;gap:8px"><input id="code" inputmode="numeric" placeholder="6 位数字" style="flex:1"><button class="btn ghost" id="send" style="white-space:nowrap;width:auto;padding:0 12px">获取</button></div></div>'
+    + '<div class="sh-row"><label>新口令</label><input id="np" type="password" placeholder="8-20 位，至少三类字符"></div>'
+    + '<button class="btn" id="pok" style="margin-top:12px">确认修改</button><button class="btn ghost" style="margin-top:8px" data-close>取消</button>'
+    + '<div class="hint" style="margin-top:10px"><a href="#" id="oldWay" style="color:#0d7a5f">改用原口令修改</a></div>');
+  $('[data-close]').onclick = closeSheet;
+  bindCodeBtn($('#send'), () => POST('auth.code_send', {}));
+  $('#oldWay').onclick = e => { e.preventDefault(); pwdSheetOld(); };
+  $('#pok').onclick = async () => {
+    const code = $('#code').value.trim(), np = $('#np').value;
+    if (!code || !np) return toast('请填写验证码和新口令','err');
+    try {
+      await POST('auth.code_change_pwd', { code, new_password: np });
+      toast('口令已修改，请重新登录','ok'); closeSheet(); setTimeout(kickLogin, 400);
+    } catch(e) { toast(e.message,'err'); }
+  };
+}
+function pwdSheetOld(){
+  openSheet('<h3>修改口令</h3>'
+    + '<div class="sh-row"><label>原口令</label><input id="op" type="password"></div>'
+    + '<div class="sh-row"><label>新口令</label><input id="np" type="password" placeholder="8-20 位，至少三类字符"></div>'
+    + '<div class="hint">修改成功后其它终端会立即退出。</div>'
+    + '<button class="btn" id="pok" style="margin-top:12px">确认修改</button><button class="btn ghost" style="margin-top:8px" data-close>取消</button>');
+  $('[data-close]').onclick = closeSheet;
+  $('#pok').onclick = async () => {
+    try { const r = await POST('auth.change_pwd', {old_password:$('#op').value, new_password:$('#np').value}); S.csrf = r.csrf; toast('口令已修改','ok'); closeSheet(); }
+    catch(e) { toast(e.message,'err'); }
+  };
+}
+function bindMailSheet(force){
+  const oldMail = (S.user && S.user.email) ? S.user.email : '';
+  if (!oldMail) {
+    openSheet('<h3>绑定邮箱</h3>'
+      + '<div class="sh-row"><label>邮箱地址</label>'
+      + '<div style="display:flex;gap:8px"><input id="mail" type="email" placeholder="you@example.com" style="flex:1"><button class="btn ghost" id="send" style="white-space:nowrap;width:auto;padding:0 12px">发送</button></div></div>'
+      + '<div class="sh-row"><label>验证码</label><input id="code" inputmode="numeric" placeholder="6 位数字"></div>'
+      + (force ? '<div class="hint" style="color:#b4543a">改密前需要先绑定邮箱。</div>' : '')
+      + '<button class="btn" id="bok" style="margin-top:12px">确认绑定</button><button class="btn ghost" style="margin-top:8px" data-close>取消</button>');
+    $('[data-close]').onclick = closeSheet;
+    bindCodeBtn($('#send'), () => POST('auth.bind_send', { email: $('#mail').value.trim() }));
+    $('#bok').onclick = async () => {
+      const email = $('#mail').value.trim(), code = $('#code').value.trim();
+      if (!email || !code) return toast('请填写邮箱和验证码','err');
+      try { const d = await POST('auth.bind_apply', { email, code }); S.user.email = d.email; toast('邮箱已绑定：' + d.email,'ok'); closeSheet(); RENDER.mine(); }
+      catch(e) { toast(e.message,'err'); }
+    };
+    return;
+  }
+  openSheet('<h3>换绑邮箱（先验证原邮箱）</h3>'
+    + '<div class="sh-row"><label>当前邮箱（验证码发到这里）</label><b style="font-size:13px">' + esc(oldMail) + '</b></div>'
+    + '<button class="btn ghost" id="eo1" style="margin-bottom:8px">发送原邮箱验证码</button>'
+    + '<div class="sh-row"><label>原邮箱验证码</label><input id="eold" inputmode="numeric" placeholder="6 位数字"></div>'
+    + '<div class="sh-row"><label>新邮箱</label><input id="enew" type="email" placeholder="new@example.com"></div>'
+    + '<button class="btn ghost" id="eo2" style="margin-bottom:8px">验证原码并发送新码</button>'
+    + '<div class="sh-row"><label>新邮箱验证码</label><input id="enewcode" inputmode="numeric" placeholder="6 位数字"></div>'
+    + '<div class="hint">原邮箱验证码通过后才会给新邮箱发码；两个码都对才完成换绑。原邮箱验证码错误会记日志。</div>'
+    + '<button class="btn" id="bok" style="margin-top:12px">确认换绑</button><button class="btn ghost" style="margin-top:8px" data-close>取消</button>');
+  $('[data-close]').onclick = closeSheet;
+  bindCodeBtn($('#eo1'), () => POST('auth.email_old_send', {}));
+  bindCodeBtn($('#eo2'), async () => {
+    const oldCode = $('#eold').value.trim(), email = $('#enew').value.trim();
+    if (!oldCode) throw new Error('请先填原邮箱验证码');
+    if (!email) throw new Error('请填新邮箱');
+    return POST('auth.email_new_send', { old_code:oldCode, email });
+  });
+  $('#bok').onclick = async () => {
+    const email = $('#enew').value.trim(), code = $('#enewcode').value.trim();
+    if (!email || !code) return toast('请填新邮箱和新邮箱验证码','err');
+    try { const d = await POST('auth.bind_apply', { email, code }); S.user.email = d.email; toast('邮箱已换绑：' + d.email,'ok'); closeSheet(); RENDER.mine(); }
+    catch(e) { toast(e.message,'err'); }
+  };
+}
+
+/* =========================================================
+   租客端
+   ========================================================= */
+async function tenantHome(){
+  $('#page').innerHTML = '<div class="empty">加载中…</div>';
+  try {
+    const d = await GET('mine.home');
+    if (!d.bound) {
+      $('#page').innerHTML = '<div class="empty">账号未绑定租客档案，请联系房东处理</div>';
+      return;
+    }
+    const c = d.contract;
+    const cs = (d.contracts && d.contracts.length) ? d.contracts : (c ? [c] : []);
+    S.cache.tHome = d;
+    const cards = cs.length ? cs.map(x =>
+      '<div class="card"><div class="top"><b>' + esc(x.building_name) + ' ' + esc(x.room_code) + '</b>'
+      + (x.status===1?'<span class="pill g">生效中</span>':'<span class="pill b">待生效</span>') + '</div>'
+      + '<div class="meta">' + esc(x.layout||'') + ' · ' + esc(x.area) + '㎡</div>'
+      + '<div class="meta">' + esc(x.start_date) + ' ~ ' + esc(x.end_date) + '</div>'
+      + '<div class="meta">月租 <span class="money">¥' + money(x.rent) + '</span>　押金 <span class="money">¥' + money(x.deposit) + '</span></div></div>').join('')
+      : '<div class="card"><div class="top"><b>暂无在租房间</b></div><div class="meta">请联系房东签订合同</div></div>';
+    $('#page').innerHTML = cards
+      + '<div class="kpis" style="grid-template-columns:1fr 1fr">'
+        + '<div class="kpi red"><div class="v">' + money(d.unpaid.amount) + '</div><div class="k">待缴金额</div></div>'
+        + '<div class="kpi"><div class="v">' + d.unpaid.count + '<small>笔</small></div><div class="k">待缴账单</div></div>'
+      + '</div>'
+      + '<div class="rowbtns"><button class="btn" id="toBills">查看账单</button><button class="btn ghost" id="toRepair">我要报修</button></div>'
+      + '<div class="sect">最新公告</div>'
+      + '<div id="noticeBox" class="card"><div class="hint">加载中…</div></div>';
+    $('#toBills').onclick = () => go('bills');
+    $('#toRepair').onclick = () => go('repairs');
+    const nd = await GET('notice.list', {size:3});
+    $('#noticeBox').innerHTML = nd.list.length ? nd.list.map(n =>
+      '<div style="padding:6px 0"><b style="font-size:13.5px">' + esc(n.title) + '</b><div class="meta">' + esc((n.content||'').slice(0,60)) + '…</div></div>').join('')
+      : '<div class="hint">暂无公告</div>';
+  } catch(e) { $('#page').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+}
+
+async function tenantBills(){
+  $('#page').innerHTML = '<div class="empty">加载中…</div>';
+  try {
+    const d = await GET('mine.bills', {size:50});
+    const sum = d.list.filter(b => b.status !== 1 && b.status !== 3).reduce((s,b) => s + Number(b.amount) - Number(b.paid_amount), 0);
+    $('#page').innerHTML = '<div class="kpis" style="grid-template-columns:1fr 1fr">'
+      + '<div class="kpi red"><div class="v">' + money(sum) + '</div><div class="k">待缴合计</div></div>'
+      + '<div class="kpi"><div class="v">' + d.total + '<small>笔</small></div><div class="k">账单数</div></div></div>'
+      + '<input id="tkw" class="ss-inp" placeholder="搜账期 / 账单号 / 项目" style="margin-bottom:10px">'
+      + (d.list.length ? d.list.map(b => '<div class="card" data-bcard>'
+          + '<div class="top"><b>' + esc(b.period) + ' · ' + ['','租金','水费','电费','物业费','其他'][b.type] + '</b>' + billPill(b.status) + '</div>'
+          + '<div class="meta">应收 <span class="money">¥' + money(b.amount) + '</span>　已缴 <span class="money">¥' + money(b.paid_amount) + '</span>　应收日 ' + esc(b.due_date) + '</div>'
+          + '<div class="meta">账单号 ' + esc(b.bill_no) + '</div>'
+          + (b.status !== 1 && b.status !== 3 ? '<div class="rowbtns"><button class="btn sm" data-dec="' + b.id + '" data-amt="' + (Number(b.amount)-Number(b.paid_amount)).toFixed(2) + '" data-no="' + esc(b.bill_no) + '">缴费 / 上传凭证</button></div>' : '')
+          + '</div>').join('') : '<div class="empty">暂无账单</div>');
+    $('#tkw').oninput = e => {
+      const kw = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('[data-bcard]').forEach(c => {
+        c.style.display = (!kw || c.textContent.toLowerCase().indexOf(kw) >= 0) ? '' : 'none';
+      });
+    };
+    document.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => declareSheet(b.dataset.dec, Number(b.dataset.amt), b.dataset.no));
+  } catch(e) { $('#page').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+}
+async function declareSheet(id, amount, no){
+  let ch = null;
+  try { ch = await GET('pay.channels'); } catch(e) { ch = null; }
+  openSheet('<h3>缴费</h3>'
+    + '<div class="hint">账单 ' + esc(no) + '，应缴 <b>¥' + money(amount) + '</b>。' + (ch ? '可扫下方收款码支付，' : '') + '付完上传凭证，房东确认后销账。</div>'
+    + (ch ? qrHTML(ch.wx, amount) + qrHTML(ch.alipay, amount) + '<div class="hint" style="margin-top:6px">' + esc(ch.note || '') + '</div>' : '')
+    + '<div class="sh-row" style="margin-top:12px"><label>缴费金额</label><input id="dam" type="number" step="0.01" value="' + amount + '"></div>'
+    + '<div class="sh-row"><label>缴费方式</label><select id="dmt"><option value="1">微信</option><option value="2">支付宝</option><option value="3">银行转账</option><option value="4">现金</option></select></div>'
+    + '<div class="sh-row"><label>凭证图片</label><input id="dimg" type="file" accept="image/*" capture="environment"><img id="dprev" class="thumb" hidden></div>'
+    + '<button class="btn" id="dok">提交</button><button class="btn ghost" style="margin-top:8px" data-close>取消</button>');
+  $('[data-close]').onclick = closeSheet;
+  let url = '';
+  $('#dimg').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { url = await uploadImage(f); $('#dprev').src = url; $('#dprev').hidden = false; }
+    catch(err) { toast(err.message,'err'); }
+  };
+  $('#dok').onclick = async () => {
+    if (!url) return toast('请先选择并上传凭证图片','err');
+    try { await POST('mine.billDeclare', {bill_id:Number(id), amount:Number($('#dam').value), method:Number($('#dmt').value), voucher:url});
+      toast('已提交，等待房东确认','ok'); closeSheet(); RENDER.bills(); }
+    catch(e) { toast(e.message,'err'); }
+  };
+}
+
+async function tenantRepairs(){
+  $('#page').innerHTML = '<div class="empty">加载中…</div>';
+  try {
+    const d = await GET('mine.myRepairs', {size:50});
+    $('#page').innerHTML = '<button class="btn" id="newRep" style="margin-bottom:12px">+ 提交报修</button>'
+      + (d.list.length ? d.list.map(r => '<div class="card">'
+          + '<div class="top"><b>#' + r.id + ' ' + esc(r.type) + '</b>' + repairPill(r.status) + '</div>'
+          + '<div class="meta">' + esc(r.content) + '</div>'
+          + '<div class="meta">' + esc(r.created_at) + '　处理人：' + esc(r.handler||'待分配') + '</div>'
+          + (r.feedback ? '<div class="meta">处理说明：' + esc(r.feedback) + '</div>' : '')
+          + '</div>').join('') : '<div class="empty">还没有报修记录</div>');
+    $('#newRep').onclick = newRepairSheet;
+  } catch(e) { $('#page').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+}
+function newRepairSheet(){
+  openSheet('<h3>提交报修</h3>'
+    + '<div class="sh-row"><label>问题类型</label><select id="rty"><option>水电</option><option>门窗</option><option>家电</option><option>墙面</option><option>其他</option></select></div>'
+    + '<div class="sh-row"><label>问题描述</label><textarea id="rds" placeholder="请描述故障现象、发生时间"></textarea></div>'
+    + '<div class="sh-row"><label>现场照片（选填，最多 3 张，可直接拍照）</label><input id="rimg" type="file" accept="image/*" capture="environment" multiple>'
+    + '<div id="rthumbs" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div></div>'
+    + '<button class="btn" id="rsend">提交</button><button class="btn ghost" style="margin-top:8px" data-close>取消</button>');
+  $('[data-close]').onclick = closeSheet;
+  let urls = [];
+  const paint = () => {
+    $('#rthumbs').innerHTML = urls.map((u,i) => '<span style="position:relative;display:inline-block">'
+      + '<img src="' + esc(u) + '" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)">'
+      + '<a data-del="' + i + '" style="position:absolute;right:-6px;top:-6px;width:18px;height:18px;line-height:17px;text-align:center;background:#8d1c13;color:#fff;border-radius:50%;font-size:11px">×</a></span>').join('');
+    document.querySelectorAll('#rthumbs [data-del]').forEach(a => a.onclick = () => { urls.splice(Number(a.dataset.del), 1); paint(); });
+  };
+  $('#rimg').onchange = async e => {
+    const files = Array.from(e.target.files || []);
+    for (const f of files) {
+      if (urls.length >= 3) { toast('最多上传 3 张照片','err'); break; }
+      try { urls.push(await uploadImage(f)); paint(); }
+      catch(err) { toast(err.message,'err'); }
+    }
+    e.target.value = '';
+  };
+  $('#rsend').onclick = async () => {
+    const content = $('#rds').value.trim();
+    if (!content) return toast('请填写问题描述','err');
+    try { await POST('repair.create', {type:$('#rty').value, content, images:urls, priority:2});
+      toast('报修已提交','ok'); closeSheet(); RENDER.repairs(); }
+    catch(e) { toast(e.message,'err'); }
+  };
+}
+
+/* ---------- 启动 ---------- */
+(async function boot(){
+  try {
+    const d = await GET('auth.me');
+    S.user = d.user; S.csrf = d.csrf; S.role = d.user.role;
+    startApp();
+  } catch(e) { /* 未登录 */ }
+})();
+</script>
+</body>
+</html>
+
