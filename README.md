@@ -102,8 +102,6 @@ MySQL 5.7 安装、从 MariaDB 迁数据、回滚步骤见 `docs/MySQL5.7部署�
 
 脚本会建独立 PHP-FPM pool（`/etc/php/8.4/fpm/pool.d/rental84.conf`，socket 独立），不改动系统默认 www pool，也不动同一台机器上的其他站点；建表时临时授予 DDL，装完立即收回，运行时账号只有 SELECT/INSERT/UPDATE/DELETE。
 
-本次已在 `192.168.0.9:8088` 实机部署并验证，过程与运维命令见 `docs/部署记录-192.168.0.9.md`。
-
 ## 安全要点（已实现）
 
 - 口令 bcrypt 存储；复杂度校验（8–20 位，至少三类字符）；90 天强提示更换
