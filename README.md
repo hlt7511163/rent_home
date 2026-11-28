@@ -79,6 +79,23 @@ php -S 0.0.0.0:8080 -t ..
 
 **上线前务必删除演示数据或修改全部口令。**
 
+## 数据库文件（含管理员账号）
+
+`sql/rent_home.sql` 是完整建库脚本，已包含 17 张表、系统参数和管理员账号：
+
+| 账号 | 口令 | 角色 |
+|---|---|---|
+| admin | Admin@2026 | 超级管理员 |
+
+导入方式（在项目根目录执行）：
+
+```bash
+mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS rent_home DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -uroot -p rent_home < sql/rent_home.sql
+```
+
+导入后不需要再跑 `api/install.php`；直接配置 `/etc/rental.env` 的 `DB_NAME/DB_USER/DB_PASS` 即可。首次登录后请立即修改 `admin` 口令。
+
 ## 生产部署
 
 按数据库环境选一套包，业务代码相同，只部署脚本不同：
