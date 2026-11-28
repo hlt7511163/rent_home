@@ -1606,7 +1606,8 @@ VIEWS.bills = async () => {
     };
     const cols = [
       {t:'房间 / 租客', f:r => '<a data-act="roomDetail" data-arg=\'{"id":' + r.room_id + '}\' style="color:#0d7a5f"><b>' + esc(r.building_name) + ' ' + esc(r.room_code) + '</b></a>'
-        + '<div class="muted" style="font-size:11.5px">' + esc(r.tenant_name || '—') + '</div>'},
+        + '<div class="muted" style="font-size:11.5px">' + esc(r.tenant_name || '—') + '</div>'
+        + (Number(r.declare_pending) > 0 ? '<div style="font-size:11.5px;margin-top:2px"><a data-act="billDeclareView" data-arg=\'{"id":' + r.declare_bill_id + ',"no":"' + esc(r.declare_bill_no || '') + '","room":"' + esc(r.building_name + ' ' + r.room_code) + '"}\' style="color:#c8860b">待审核 ' + r.declare_pending + ' 笔 · 查看凭证</a></div>' : '')},
       {t:'账期', f:r => '<span class="mono">' + esc(r.period) + '</span>'},
       {t:'房租', f:r => mny(r.rent)},
       {t:'水费', w:'110px', f:r => feeCell(r, 2, r.water)},
@@ -1636,7 +1637,7 @@ VIEWS.bills = async () => {
       + '<button class="btn ghost" data-act="billImport" data-arg=\'{}\'>批量导入</button>'
       + '<button class="btn ghost" data-act="billManual" data-arg=\'{}\'>手工建账</button>'
       + '<button class="btn" data-act="billGenerate" data-arg=\'{}\'>生成本期租金账单</button></div>'
-      + '<div class="hint" style="margin:0 0 8px">一张表＝一个房间一个账期：房租 + 水费 + 电费 + 物业 + 其他 汇总。水/电/物业/其他可以直接在格子里手输，改完回车或点别处即保存（每次改动都写审计日志）；抄表保存后水电金额会自动同步到这张表。</div>'
+      + '<div class="hint" style="margin:0 0 8px">一张表＝一个房间一个账期：房租 + 水费 + 电费 + 物业 + 其他 汇总。水/电/物业/其他可以直接在格子里手输，改完回车或点别处即保存（每次改动都写审计日志）；抄表保存后水电金额会自动同步到这张表。租客上传缴费凭证后，左侧房间下方会显示「待审核 · 查看凭证」，房东和管理员都能点开确认到账。</div>'
       + tableHTML(cols, d.list, '本期暂无账单，点「生成本期租金账单」或「手工建账」') + pagerHTML(d, 'billPage');
     const saveFee = async (inp) => {
       const raw = inp.value.trim();

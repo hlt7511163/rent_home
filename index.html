@@ -949,11 +949,13 @@ RENDER.bills = async () => {
       + '<div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><div class="v">' + d.total + '<small>笔</small></div><div class="k">本期账单</div></div>'
       + '<div class="kpi red"><div class="v">' + money(totalUnpaid) + '</div><div class="k">本期未收</div></div></div>'
       + (d.list.length ? d.list.map(b => '<div class="card">'
-          + '<div class="top"><b>' + esc(b.building_name) + ' ' + esc(b.room_code) + '</b>' + ((b.status !== 1 && b.status !== 3 && String(b.due_date) < today()) ? '<span class="pill r">逾期</span>' : billPill(b.status)) + '</div>'
+          + '<div class="top"><b>' + esc(b.building_name) + ' ' + esc(b.room_code) + '</b>' + ((b.status !== 1 && b.status !== 3 && String(b.due_date) < today()) ? '<span class="pill r">逾期</span>' : billPill(b.status)) + (Number(b.declare_pending) > 0 ? '<span class="pill a">待审核</span>' : '') + '</div>'
           + '<div class="meta">' + esc(b.tenant_name||'—') + ' · ' + ['','租金','水费','电费','物业费','其他'][b.type] + ' · 应收日 ' + esc(b.due_date) + '</div>'
           + '<div class="meta">应收 <span class="money">¥' + money(b.amount) + '</span>　已收 <span class="money">¥' + money(b.paid_amount) + '</span></div>'
-          + (b.status !== 1 && b.status !== 3 ? '<div class="rowbtns"><button class="btn sm" data-pay="' + b.id + '" data-left="' + (Number(b.amount)-Number(b.paid_amount)).toFixed(2) + '">登记收款</button>'
-              + '<button class="btn sm ghost" data-disc="' + b.id + '">减免</button></div>' : '')
+          + (Number(b.declare_pending) > 0
+              ? '<div class="rowbtns"><button class="btn sm" data-audit="' + b.id + '" data-room="' + esc(b.building_name + ' ' + b.room_code) + '" data-no="' + esc(b.bill_no) + '">审核缴费凭证</button></div>'
+              : (b.status !== 1 && b.status !== 3 ? '<div class="rowbtns"><button class="btn sm" data-pay="' + b.id + '" data-left="' + (Number(b.amount)-Number(b.paid_amount)).toFixed(2) + '">登记收款</button>'
+                  + '<button class="btn sm ghost" data-disc="' + b.id + '">减免</button></div>' : ''))
           + (Number(b.paid_amount) > 0 ? '<div class="rowbtns"><button class="btn sm ghost" data-rev="' + b.id + '" data-no="' + esc(b.bill_no) + '">撤销收款</button></div>' : '')
           + '</div>').join('') : '<div class="empty">本期没有账单</div>')
       + pagerHTML(d.total, S.cache.billPage, 10);
@@ -968,6 +970,7 @@ RENDER.bills = async () => {
     $('#bsearch').onclick = doBS;
     $('#bkw').onkeydown = e => { if (e.key === 'Enter') doBS(); };
     document.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => paySheet(b.dataset.pay, Number(b.dataset.left)));
+    document.querySelectorAll('[data-audit]').forEach(b => b.onclick = () => auditSheet(b.dataset.audit, b.dataset.room, b.dataset.no));
     document.querySelectorAll('[data-rev]').forEach(b => b.onclick = () => revokePay(b.dataset.rev, b.dataset.no));
     document.querySelectorAll('[data-disc]').forEach(b => b.onclick = () => discSheet(b.dataset.disc));
   } catch(e) { $('#page').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
@@ -980,6 +983,31 @@ function qrHTML(ch, amount){
     + '<img src="' + esc(ch.qr) + '" style="width:170px;max-height:170px;object-fit:contain;border-radius:8px">'
     + '<div class="hint" style="margin:6px 0 0">长按图片可保存 / 识别，付款后按下方按钮确认</div></div>';
 }
+async function auditSheet(id, room, no){
+  let d;
+  try { d = await GET('bill.payments', {id:Number(id)}); } catch(e) { toast(e.message,'err'); return; }
+  const pend = (d.list || []).filter(p => p.remark === '租客申报待确认');
+  if (!pend.length) return toast('没有待审核的缴费凭证','err');
+  const methodName = m => ({1:'微信',2:'支付宝',3:'银行转账',4:'现金'}[m] || '其他');
+  const list = pend.map(p => '<div class="card" style="margin:8px 0">'
+    + '<div class="meta">提交：' + esc(p.created_at || '') + ' · ' + esc(p.operator || '') + '</div>'
+    + '<div class="meta">金额 <b class="money">¥' + money(p.amount) + '</b> · ' + methodName(p.method) + '</div>'
+    + (p.voucher ? '<a href="' + esc(p.voucher) + '" target="_blank"><img src="' + esc(p.voucher) + '" style="width:100%;max-height:260px;object-fit:contain;border-radius:8px;margin-top:6px;background:#fff"></a>' : '<div class="hint">没有凭证图片</div>')
+    + '</div>').join('');
+  openSheet('<h3>缴费凭证审核</h3>'
+    + '<div class="hint">' + esc(room || '') + (no ? ' · ' + esc(no) : '') + '，待审核 ' + pend.length + ' 笔。点图片可放大。</div>'
+    + list
+    + (pend.length > 1 ? '<div class="hint">同一账单有多笔，按钮按最新一笔确认；确认后刷新页面再处理其余。</div>' : '')
+    + '<button class="btn" id="auditOk">确认最新一笔到账（¥' + money(pend[0].amount) + '）</button>'
+    + '<button class="btn ghost" style="margin-top:8px" data-close>取消</button>');
+  $('[data-close]').onclick = closeSheet;
+  $('#auditOk').onclick = async () => {
+    if (!confirm('确认这笔 ¥' + money(pend[0].amount) + ' 已到账？')) return;
+    try { await POST('bill.declareConfirm', {id:Number(id)}); toast('已确认到账','ok'); closeSheet(); RENDER.bills(); }
+    catch(e) { toast(e.message,'err'); }
+  };
+}
+
 async function revokePay(id, no){
   if (!confirm('撤销账单 ' + (no||'') + ' 的收款？账单会回到未收状态。')) return;
   try { await POST('bill.revoke', {id:Number(id)}); toast('已撤销收款','ok'); RENDER.bills(); }
