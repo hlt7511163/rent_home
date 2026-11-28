@@ -14,9 +14,11 @@ function pay_handle(string $act, array $user, string $method): void
             $wx  = (string)db_val("SELECT v FROM sys_config WHERE k = 'pay_wx_qr'");
             $ali = (string)db_val("SELECT v FROM sys_config WHERE k = 'pay_ali_qr'");
             $note = (string)db_val("SELECT v FROM sys_config WHERE k = 'pay_qr_note'");
+            $wxOn  = (string)db_val("SELECT v FROM sys_config WHERE k = 'pay_wx_enabled'") === '1';
+            $aliOn = (string)db_val("SELECT v FROM sys_config WHERE k = 'pay_ali_enabled'") === '1';
             json_ok([
-                'wx'      => ['enabled' => $wx !== '', 'qr' => $wx, 'name' => '微信支付'],
-                'alipay'  => ['enabled' => $ali !== '', 'qr' => $ali, 'name' => '支付宝'],
+                'wx'      => ['enabled' => $wx !== '' && $wxOn, 'qr' => $wx, 'name' => '微信支付'],
+                'alipay'  => ['enabled' => $ali !== '' && $aliOn, 'qr' => $ali, 'name' => '支付宝'],
                 'note'    => $note !== '' ? $note : '扫码后请保留支付截图，上传凭证由房东确认到账。',
                 'official'=> [
                     'wx'     => (string)db_val("SELECT v FROM sys_config WHERE k = 'pay_wx_mchid'") !== '',

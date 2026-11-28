@@ -1213,9 +1213,11 @@ async function tenantBills(){
       + '<input id="tkw" class="ss-inp" placeholder="搜账期 / 账单号 / 项目" style="margin-bottom:10px">'
       + (d.list.length ? d.list.map(b => '<div class="card" data-bcard>'
           + '<div class="top"><b>' + esc(b.period) + ' · ' + ['','租金','水费','电费','物业费','其他'][b.type] + '</b>' + billPill(b.status) + '</div>'
-          + '<div class="meta">应收 <span class="money">¥' + money(b.amount) + '</span>　已缴 <span class="money">¥' + money(b.paid_amount) + '</span>　应收日 ' + esc(b.due_date) + '</div>'
-          + '<div class="meta">账单号 ' + esc(b.bill_no) + '</div>'
-          + (b.status !== 1 && b.status !== 3 ? '<div class="rowbtns"><button class="btn sm" data-dec="' + b.id + '" data-amt="' + (Number(b.amount)-Number(b.paid_amount)).toFixed(2) + '" data-no="' + esc(b.bill_no) + '">缴费 / 上传凭证</button></div>' : '')
+          + '<div class="meta"><b>' + esc(b.building_name || '') + ' ' + esc(b.room_code || '') + '</b>　应收 <span class="money">¥' + money(b.amount) + '</span>　已缴 <span class="money">¥' + money(b.paid_amount) + '</span></div>'
+          + '<div class="meta">应收日 ' + esc(b.due_date) + '　账单号 ' + esc(b.bill_no) + '</div>'
+          + (Number(b.declare_pending) > 0
+              ? '<div class="hint" style="margin-top:8px;color:#c8860b">已提交凭证，等待房东审核</div>'
+              : (b.status !== 1 && b.status !== 3 ? '<div class="rowbtns"><button class="btn sm" data-dec="' + b.id + '" data-amt="' + (Number(b.amount)-Number(b.paid_amount)).toFixed(2) + '" data-no="' + esc(b.bill_no) + '">缴费 / 上传凭证</button></div>' : ''))
           + '</div>').join('') : '<div class="empty">暂无账单</div>');
     $('#tkw').oninput = e => {
       const kw = e.target.value.trim().toLowerCase();
@@ -1229,9 +1231,10 @@ async function tenantBills(){
 async function declareSheet(id, amount, no){
   let ch = null;
   try { ch = await GET('pay.channels'); } catch(e) { ch = null; }
+  const payOn = !!ch && ((ch.wx && ch.wx.enabled) || (ch.alipay && ch.alipay.enabled));
   openSheet('<h3>缴费</h3>'
-    + '<div class="hint">账单 ' + esc(no) + '，应缴 <b>¥' + money(amount) + '</b>。' + (ch ? '可扫下方收款码支付，' : '') + '付完上传凭证，房东确认后销账。</div>'
-    + (ch ? qrHTML(ch.wx, amount) + qrHTML(ch.alipay, amount) + '<div class="hint" style="margin-top:6px">' + esc(ch.note || '') + '</div>' : '')
+    + '<div class="hint">账单 ' + esc(no) + '，应缴 <b>¥' + money(amount) + '</b>。' + (payOn ? '可扫下方收款码支付，' : '') + '付完上传凭证，房东审核后销账。</div>'
+    + (payOn ? qrHTML(ch.wx, amount) + qrHTML(ch.alipay, amount) + '<div class="hint" style="margin-top:6px">' + esc(ch.note || '') + '</div>' : '')
     + '<div class="sh-row" style="margin-top:12px"><label>缴费金额</label><input id="dam" type="number" step="0.01" value="' + amount + '"></div>'
     + '<div class="sh-row"><label>缴费方式</label><select id="dmt"><option value="1">微信</option><option value="2">支付宝</option><option value="3">银行转账</option><option value="4">现金</option></select></div>'
     + '<div class="sh-row"><label>缴费凭证</label><input id="dimg" type="file" accept="image/*" hidden>'
@@ -1251,7 +1254,7 @@ async function declareSheet(id, amount, no){
   $('#dok').onclick = async () => {
     if (!url) return toast('请先选择并上传凭证图片','err');
     try { await POST('mine.billDeclare', {bill_id:Number(id), amount:Number($('#dam').value), method:Number($('#dmt').value), voucher:url});
-      toast('已提交，等待房东确认','ok'); closeSheet(); RENDER.bills(); }
+      toast('已提交，等待房东审核','ok'); closeSheet(); RENDER.bills(); }
     catch(e) { toast(e.message,'err'); }
   };
 }

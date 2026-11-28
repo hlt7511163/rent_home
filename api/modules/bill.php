@@ -113,6 +113,24 @@ function bill_handle(string $act, array $user, string $method): void
                  ORDER BY l.period DESC, building_name, room_code LIMIT $size OFFSET $offset",
                 $args
             );
+
+            $pendingRows = db_all(
+                "SELECT p.id AS payment_id, p.bill_id, l.room_id, l.period, l.bill_no
+                 FROM payment p JOIN bill l ON l.id = p.bill_id
+                 WHERE p.remark = '租客申报待确认' AND l.deleted_at IS NULL"
+                 . ($period !== '' ? ' AND l.period = ?' : '')
+                 . " ORDER BY p.id DESC",
+                $period !== '' ? [$period] : []
+            );
+            $pmap = [];
+            foreach ($pendingRows as $p) {
+                $k = (int)$p['room_id'] . '|' . $p['period'];
+                if (!isset($pmap[$k])) {
+                    $pmap[$k] = ['count' => 0, 'bill_id' => (int)$p['bill_id'], 'bill_no' => (string)$p['bill_no']];
+                }
+                $pmap[$k]['count']++;
+            }
+
             if ($rows) {
                 $ids = array_map(static fn($r) => (int)$r['room_id'], $rows);
                 $cs = db_all(
@@ -126,6 +144,10 @@ function bill_handle(string $act, array $user, string $method): void
                 }
                 foreach ($rows as &$r) {
                     $r['tenant_name'] = implode('、', $nm[(int)$r['room_id']] ?? []);
+                    $k = (int)$r['room_id'] . '|' . $r['period'];
+                    $r['declare_pending'] = $pmap[$k]['count'] ?? 0;
+                    $r['declare_bill_id'] = $pmap[$k]['bill_id'] ?? 0;
+                    $r['declare_bill_no'] = $pmap[$k]['bill_no'] ?? '';
                 }
                 unset($r);
             }

@@ -52,7 +52,8 @@ function mine_handle(string $act, array $user, string $method): void
                 [$tenantId]
             );
             $rows = db_all(
-                "SELECT l.*, r.code AS room_code, b.name AS building_name
+                "SELECT l.*, r.code AS room_code, b.name AS building_name,
+                        (SELECT COUNT(*) FROM payment p WHERE p.bill_id = l.id AND p.remark = '租客申报待确认') AS declare_pending
                  FROM bill l JOIN contract c ON c.id = l.contract_id
                  JOIN room r ON r.id = l.room_id JOIN building b ON b.id = r.building_id
                  WHERE c.tenant_id = ? ORDER BY l.period DESC, l.id DESC LIMIT $size OFFSET $offset",
@@ -71,6 +72,9 @@ function mine_handle(string $act, array $user, string $method): void
             }
             if ((int)$bill['status'] === 1) {
                 json_fail('该账单已结清');
+            }
+            if ((int)db_val("SELECT COUNT(*) FROM payment WHERE bill_id = ? AND remark = '租客申报待确认'", [$billId]) > 0) {
+                json_fail('该账单已提交凭证，请等待房东审核');
             }
             $voucher = param($b, 'voucher', '', 'str');
             if ($voucher === '') {
