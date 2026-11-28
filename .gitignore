@@ -4,3 +4,4 @@ release/*.tar.gz
 *.log
 .env
 rental-release-*.tar.gz
+.rental.env

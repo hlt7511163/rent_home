@@ -1,0 +1,5 @@
+; 宝塔面板 / 单站点 PHP-FPM 的 .user.ini
+; 用法：复制到站点根目录，改名为 .user.ini；路径按实际站点目录调整。
+; 作用：允许 PHP 读取 /etc/rental.env（否则 config.php 会被 open_basedir 拦截）。
+; 修改后重启 PHP-FPM，或等待 user_ini.cache_ttl（默认 300 秒）生效。
+open_basedir=/www/wwwroot/rent_home/:/tmp/:/etc/

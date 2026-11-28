@@ -7,6 +7,11 @@
  */
 declare(strict_types=1);
 
+// 先关闭错误输出，避免 config/扩展告警以 HTML 形式污染 JSON；随后按 APP_DEBUG 恢复。
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+error_reporting(E_ALL);
+
 require __DIR__ . '/inc/config.php';
 require __DIR__ . '/inc/security.php';
 require __DIR__ . '/inc/db.php';

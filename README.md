@@ -119,6 +119,16 @@ MySQL 5.7 安装、从 MariaDB 迁数据、回滚步骤见 `docs/MySQL5.7部署�
 
 脚本会建独立 PHP-FPM pool（`/etc/php/8.4/fpm/pool.d/rental84.conf`，socket 独立），不改动系统默认 www pool，也不动同一台机器上的其他站点；建表时临时授予 DDL，装完立即收回，运行时账号只有 SELECT/INSERT/UPDATE/DELETE。
 
+## 宝塔面板补充（非 Ubuntu 一键脚本）
+
+宝塔站点通常会给单个站点设置 `open_basedir`，默认不包含 `/etc`，会导致 `config.php` 读不到 `/etc/rental.env`，接口 JSON 前面出现 `Warning`。把 `deploy/bt/user.ini.example` 复制到站点根目录并改名为 `.user.ini`，按实际路径调整后重启 PHP 8.4：
+
+```ini
+open_basedir=/www/wwwroot/rent_home/:/tmp/:/etc/
+```
+
+新版 `config.php` 已不再调用 `putenv()`，即使 PHP 禁用了 `putenv` 也能正常读取环境文件。
+
 ## 安全要点（已实现）
 
 - 口令 bcrypt 存储；复杂度校验（8–20 位，至少三类字符）；90 天强提示更换
