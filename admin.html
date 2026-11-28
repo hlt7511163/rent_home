@@ -1670,7 +1670,7 @@ ACT.billItems = async a => {
     + '<td class="op">' + (x.status !== 1 && x.status !== 3 ? '<a data-act="billPay" data-arg=\'{"id":' + x.id + ',"left":' + (Number(x.amount)-Number(x.paid_amount)).toFixed(2) + '}\'>收款</a>' : '')
     + (x.status !== 3 ? '<a data-act="billEditAmt" data-arg=\'{"id":' + x.id + ',"room_id":' + x.room_id + ',"period":"' + esc(x.period) + '","type":' + x.type + ',"amount":' + Number(x.amount).toFixed(2) + '}\'>改金额</a>' : '')
     + (x.status !== 1 ? '<a data-act="billDiscount" data-arg=\'{"id":' + x.id + ',"amount":' + x.amount + '}\'>减免</a>' : '')
-    + (Number(x.declare_pending) > 0 ? '<a data-act="billDeclareOk" data-arg=\'{"id":' + x.id + ',"no":"' + esc(x.bill_no) + '"}\' style="color:#c8860b">确认到账</a>' : '')
+    + (Number(x.declare_pending) > 0 ? '<a data-act="billDeclareView" data-arg=\'{"id":' + x.id + ',"no":"' + esc(x.bill_no) + '"}\' style="color:#c8860b">查看凭证</a><a data-act="billDeclareOk" data-arg=\'{"id":' + x.id + ',"no":"' + esc(x.bill_no) + '"}\' style="color:#c8860b">确认到账</a>' : '')
     + (Number(x.paid_amount) > 0 ? '<a class="del" data-act="billRevoke" data-arg=\'{"id":' + x.id + ',"no":"' + esc(x.bill_no) + '"}\'>撤销收款</a>' : '')
     + '<a data-act="billPayments" data-arg=\'{"id":' + x.id + ',"no":"' + esc(x.bill_no) + '"}\'>流水</a></div></td></tr>').join('');
   const total = items.reduce((s,x) => s + Number(x.amount), 0), paid = items.reduce((s,x) => s + Number(x.paid_amount), 0);
